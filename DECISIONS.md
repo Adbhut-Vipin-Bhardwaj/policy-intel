@@ -42,3 +42,20 @@ Constraint: (source, external_id) is unique
 | Querying       | If we need to query based on that content            | We only have to fetch the full blob/file by its ID     |
 | Size & Type    | Small to Medium text, a few KB                       | Large/Binary files like images, PDFs, etc.             |
 | Access Pattern | Need to access the the content often through app/API | Only have to read the content rarely, archival storage |
+
+
+### Database types and when to use which one
+
+| Category                                         | Mental Model                                           | Examples                                | When to use                                                                            |
+| ------------------------------------------------ | ------------------------------------------------------ | --------------------------------------- | -------------------------------------------------------------------------------------- |
+| Relational (Online Transaction Processing, OLTP) | Strictly typed tables, row-oriented, ACID transactions | SQLite, MySQL, PostgreSQL               | When storing structured records, relationships, and doing frequent reads/writes        |
+| Analytical (Online Analytical Processing, OLAP)  | Column oriented, compressed                            | DuckDB, Bigquery, Snowflake, Clickhouse | When scanning millions of rows, for only a few columns (for dashboards, ML train sets) |
+| Key-Value                                        | Hash map in RAM                                        | Redis, DynamoDB                         | For sub-millisecond lookups for a single exact key (caching)                           |
+| Document                                         | Nested JSON blobs                                      | MongoDB                                 | messy, nested data which changes shape often                                           |
+| Search Engine                                    | Getting doc list from word                             | Elasticsearch, OpenSearch               | For heavy full text search (BM25), fuzzy typo matching etc.                            |
+| Vector                                           | Semantic search                                        | Pinecone, Milvus                        | Fast approximate nearest meighbor search across tens of millions of embeddings         |
+
+**General Rules**
+- Default to OLTP, move to specialized DB when you hit a bottleneck.
+
+> We will be using OLTP here, with extension for vector search.
