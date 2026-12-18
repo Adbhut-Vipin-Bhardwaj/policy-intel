@@ -49,7 +49,10 @@ def test_extract_metadata_reads_pib_header_fields() -> None:
 def test_parse_release_html_preserves_tables_and_strips_noise() -> None:
     """Parser keeps tables and content images, strips Base64, logos, and *** footer."""
     html = """
-    <div id="PdfDiv">
+    <div class="innner-page-main-about-us-content-right-part">
+      <div id="PdfDiv" style="display: none;">
+        <table><tr><td>Hidden PDF layout wrapper</td></tr></table>
+      </div>
       <div class="MinistryNameSubhead">Ministry of Finance</div>
       <div class="ReleaseTitleSubhead">Budget Summary</div>
       <div class="ReleaseDateSubHeaddateTime">18 DEC 2026 9:01PM by PIB Delhi</div>
@@ -80,4 +83,5 @@ def test_parse_release_html_preserves_tables_and_strips_noise() -> None:
     assert "specificdocs" not in content
     assert "AA/BB/CC" not in content
     assert "Release ID" not in content
+    assert "Hidden PDF layout wrapper" not in content
 

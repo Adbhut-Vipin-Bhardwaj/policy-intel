@@ -86,17 +86,16 @@ def parse_release_html(html: str, url: str) -> dict[str, str | None]:
     metadata = _extract_metadata(soup)
 
     container = (
-        soup.select_one("#PdfDiv")
-        or soup.select_one(".innner-page-main-about-us-content-right-part")
+        soup.select_one(".innner-page-main-about-us-content-right-part")
         or soup.body
         or soup
     )
 
-    # Strip scripts/styles and header fields already stored in dedicated DB columns
+    # Strip hidden PDF export wrapper, scripts/styles, and header fields stored in DB columns
     for tag in container.select(
-        "script, style, noscript, "
+        "#PdfDiv, script, style, noscript, "
         ".MinistryNameSubhead, .ReleaseTitleSubhead, .ReleaseSubHead, "
-        ".ReleaseDateSubHeaddateTime, #Titleh2"
+        ".ReleaseDateSubHeaddateTime, #Titleh2, #Subtitleh3"
     ):
         tag.decompose()
 

@@ -7,7 +7,7 @@
 
 ---
 
-## Milestone 1: Idempotent Ingestion Pipeline (In Progress)
+## Milestone 1: Idempotent Ingestion Pipeline (Complete)
 *Goal: Pull live PIB RSS releases, archive raw HTML, parse clean Markdown, and store in SQLite with zero duplicates on re-runs.*
 
 - [x] **1.1 Database & Schema**
@@ -35,7 +35,7 @@
     - Save raw HTML to `data/raw/pib/YYYY-MM-DD/{prid}.html`.
     - Parse via `parser.py` and save via `db.upsert_document()`.
 
-- [ ] **1.5 CLI Entrypoint & Verification (`scripts/run_ingest.py`)**
+- [x] **1.5 CLI Entrypoint & Verification (`scripts/run_ingest.py`)**
   - **Done Check:**
     1. Run `uv run python scripts/run_ingest.py` → inserts ~20–45 rows and saves raw HTML files.
     2. Run it a second time immediately → inserts **0 new rows** and makes **0 HTML network calls**.
