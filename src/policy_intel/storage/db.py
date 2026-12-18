@@ -3,8 +3,10 @@
 
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 import sqlite3
+from typing import Any
 
 SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 SCHEMA_VERSION = 1
@@ -72,3 +74,88 @@ def init_db(db_path: Path) -> None:
         for target in range(version + 1, SCHEMA_VERSION + 1):
             MIGRATIONS[target](conn)
             _set_user_version(conn, target)
+
+
+def document_exists(conn: sqlite3.Connection, source: str, external_id: str) -> bool:
+    """Return True if a document with (source, external_id) is already stored."""
+    row = conn.execute(
+        "SELECT 1 FROM documents WHERE source = ? AND external_id = ? LIMIT 1",
+        (source, external_id),
+    ).fetchone()
+    return row is not None
+
+
+def upsert_document(conn: sqlite3.Connection, doc: dict[str, Any]) -> int:
+    """Insert a document or update it only if raw_content_hash changed; return its row id."""
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    params = {
+        "source": doc["source"],
+        "external_id": doc["external_id"],
+        "title": doc.get("title"),
+        "subtitle": doc.get("subtitle"),
+        "url": doc["url"],
+        "raw_content_path": doc["raw_content_path"],
+        "raw_content_hash": doc["raw_content_hash"],
+        "parsed_content": doc["parsed_content"],
+        "issuing_authority": doc["issuing_authority"],
+        "published_at": doc["published_at"],
+        "created_at": now,
+        "updated_at": now,
+    }
+    row = conn.execute(
+        """
+        INSERT INTO documents (
+            source,
+            external_id,
+            title,
+            subtitle,
+            url,
+            raw_content_path,
+            raw_content_hash,
+            parsed_content,
+            issuing_authority,
+            published_at,
+            created_at,
+            updated_at
+        )
+        VALUES (
+            :source,
+            :external_id,
+            :title,
+            :subtitle,
+            :url,
+            :raw_content_path,
+            :raw_content_hash,
+            :parsed_content,
+            :issuing_authority,
+            :published_at,
+            :created_at,
+            :updated_at
+        )
+        ON CONFLICT(source, external_id) DO UPDATE SET
+            title = excluded.title,
+            subtitle = excluded.subtitle,
+            url = excluded.url,
+            raw_content_path = excluded.raw_content_path,
+            raw_content_hash = excluded.raw_content_hash,
+            parsed_content = excluded.parsed_content,
+            issuing_authority = excluded.issuing_authority,
+            published_at = excluded.published_at,
+            updated_at = excluded.updated_at
+        WHERE documents.raw_content_hash != excluded.raw_content_hash
+        RETURNING id
+        """,
+        params,
+    ).fetchone()
+    if row is not None:
+        return int(row[0])
+
+    existing = conn.execute(
+        "SELECT id FROM documents WHERE source = ? AND external_id = ?",
+        (doc["source"], doc["external_id"]),
+    ).fetchone()
+    if existing is None:
+        raise RuntimeError(
+            f"Failed to upsert or locate document ({doc['source']}, {doc['external_id']})"
+        )
+    return int(existing[0])

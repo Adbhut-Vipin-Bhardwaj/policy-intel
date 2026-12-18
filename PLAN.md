@@ -14,7 +14,7 @@
   - `src/policy_intel/storage/schema.sql` (`documents` table + `UNIQUE(source, external_id)` + authority/date indexes).
   - `src/policy_intel/storage/db.py` (`get_connection`, `init_db`).
 
-- [ ] **1.2 DB Repository Helpers (`src/policy_intel/storage/db.py`)**
+- [x] **1.2 DB Repository Helpers (`src/policy_intel/storage/db.py`)**
   - Add `document_exists(conn, source: str, external_id: str) -> bool`.
   - Add `upsert_document(conn, doc: dict) -> int` using `INSERT INTO documents ... ON CONFLICT(source, external_id) DO UPDATE ...` (skipping update if `raw_content_hash` is unchanged).
 
