@@ -1,6 +1,6 @@
 # Policy Intelligence Agent
 
-A local-first, plain-Python **Temporal Policy Intelligence Agent** that ingests Indian Press Information Bureau (PIB) press releases into SQLite (`data/policy_intel.db`) with raw HTML archival (`data/raw/pib/`), clean Markdown parsing, and hybrid retrieval (in progress).
+A local-first, plain-Python **Policy Intelligence Agent** that ingests Indian Press Information Bureau (PIB) press releases into SQLite (`data/policy_intel.db`) with raw HTML archival (`data/raw/pib/`), clean Markdown parsing, and hybrid retrieval (in progress).
 
 ## Setup
 
