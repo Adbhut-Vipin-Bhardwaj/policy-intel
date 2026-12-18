@@ -59,3 +59,22 @@ Constraint: (source, external_id) is unique
 - Default to OLTP, move to specialized DB when you hit a bottleneck.
 
 > We will be using OLTP here, with extension for vector search.
+
+
+### When to use module level constants in config.py vs when to use a class in config.py
+
+Use module level constants when:
+- The values do not need complex validation (no inter-dependent validation)
+- We do not need multiple configs in the same process (like in pytest), or our functions take the config they need as parameter, so tests do not need to create full config. They need the send just the part the function needs.
+
+Use dataclass/BaseSettings when:
+- The values need complex validation (validating one value depending on another value)
+- We need multiple configs in the same process
+
+
+### Some ingestion related stuff
+
+- **Storing relative paths in DB** because that makes it easier to move/rename the location of the project. Like if storage was on S3, we would store object key, so we could swap buckets easily if we wanted, without db migration.
+- **Not using ORM here** because we will use BM25 and vetor search. And our v1 tables are not complex enough to justify the time it would take to setup an ORM to use with that. Plain SQL is good enough.
+- **`REFETCH_STORED_RELEASES` is false be default** because it can increase load on pib servers and we might not need it that often. When enabled, the content hash will guard against rechunking/re-embedding if the content hasn't changed. No force-refresh of unchanged content as of now.
+- `init_db` call once per `ingest_pib_releases` runs the db initialization on a fresh repo checkout.

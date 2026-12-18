@@ -1,0 +1,25 @@
+"""Project configuration constants."""
+
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DATA_DIR = PROJECT_ROOT / "data"
+RAW_PIB_DIR = DATA_DIR / "raw" / "pib"
+DB_PATH = DATA_DIR / "policy_intel.db"
+
+PIB_MOD_ID = "6"  # Press Releases module
+PIB_LANG = "1"  # 1 = English, 2 = Hindi
+PIB_REGID = "3"  # National Region
+PIB_REG = "48"  # National Region
+PIB_RSS_URL = (
+    f"https://www.pib.gov.in/RssMain.aspx"
+    f"?ModId={PIB_MOD_ID}&Lang={PIB_LANG}&Regid={PIB_REGID}&reg={PIB_REG}"
+)
+REQUEST_TIMEOUT_SECONDS = 20.0
+MAX_RETRIES = 3
+RETRY_BASE_DELAY_SECONDS = 1.0
+USER_AGENT = "policy-intel/0.1 (+local-research)"
+FETCH_DELAY_SECONDS = 0.5 # Polite pause between consecutive release fetches
+# When True, re-fetch HTML for already-stored PRIDs to check for upstream HTML edits
+# When True, this can increase load on pib servers, so it is False by default
+REFETCH_STORED_RELEASES = False

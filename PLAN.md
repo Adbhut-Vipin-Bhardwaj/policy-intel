@@ -18,7 +18,7 @@
   - Add `document_exists(conn, source: str, external_id: str) -> bool`.
   - Add `upsert_document(conn, doc: dict) -> int` using `INSERT INTO documents ... ON CONFLICT(source, external_id) DO UPDATE ...` (skipping update if `raw_content_hash` is unchanged).
 
-- [ ] **1.3 HTML-to-Markdown Parser (`src/policy_intel/ingestion/parser.py`)**
+- [x] **1.3 HTML-to-Markdown Parser (`src/policy_intel/ingestion/parser.py`)**
   - Input: Raw HTML string + URL. Output: Structured dict (`title`, `subtitle`, `issuing_authority`, `published_at`, `parsed_content`).
   - **Parsing Rules:**
     - Use `BeautifulSoup` + `markdownify` (preserve headings, bullet lists, and Markdown tables).
@@ -27,7 +27,7 @@
     - Parse PIB's IST date string and convert to strict UTC ISO-8601 (`YYYY-MM-DDTHH:MM:SSZ`).
   - **Testability:** Must work purely offline on saved `.html` files in `data/raw/`.
 
-- [ ] **1.4 Two-Step RSS Fetcher (`src/policy_intel/ingestion/pib.py`)**
+- [x] **1.4 Two-Step RSS Fetcher (`src/policy_intel/ingestion/pib.py`)**
   - **Step 1 (Discover):** Fetch `https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=1&reg=1`, extract `(prid, title, url)`.
   - **Step 2 (Enrich):** For each `prid` where `document_exists()` is `False`:
     - Fetch HTML via `httpx` (with timeout + polite delay, e.g., `0.5s`).

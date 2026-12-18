@@ -8,6 +8,8 @@ from pathlib import Path
 import sqlite3
 from typing import Any
 
+from policy_intel.config import DB_PATH
+
 SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 SCHEMA_VERSION = 1
 # Maps target version -> migration function (e.g. {2: _migrate_v1_to_v2})
@@ -15,7 +17,7 @@ MIGRATIONS: dict[int, Callable[[sqlite3.Connection], None]] = {}
 
 
 @contextmanager
-def get_connection(db_path: Path) -> Iterator[sqlite3.Connection]:
+def get_connection(db_path: Path = DB_PATH) -> Iterator[sqlite3.Connection]:
     """
     Ensures db_path's parent dir exists, and provides a context manager
     that yields a SQLite connection ready for use.
@@ -56,7 +58,7 @@ def _set_user_version(conn: sqlite3.Connection, version: int) -> None:
     conn.execute(f"PRAGMA user_version = {int(version)}")
 
 
-def init_db(db_path: Path) -> None:
+def init_db(db_path: Path = DB_PATH) -> None:
     """
     Initialise the database using SCHEMA_PATH and apply any pending migrations.
     """
