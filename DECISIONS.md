@@ -78,3 +78,8 @@ Use dataclass/BaseSettings when:
 - **Not using ORM here** because we will use BM25 and vetor search. And our v1 tables are not complex enough to justify the time it would take to setup an ORM to use with that. Plain SQL is good enough.
 - **`REFETCH_STORED_RELEASES` is false be default** because it can increase load on pib servers and we might not need it that often. When enabled, the content hash will guard against rechunking/re-embedding if the content hasn't changed. No force-refresh of unchanged content as of now.
 - `init_db` call once per `ingest_pib_releases` runs the db initialization on a fresh repo checkout.
+
+
+### Model for embedding
+
+Using `opensearch-project/opensearch-neural-embed-v1` for embedding because it is the best model on MTEB leaderboard which is under 1B parameter count and does not require allowing remote code execution. It is also available under apache-2.0 license.

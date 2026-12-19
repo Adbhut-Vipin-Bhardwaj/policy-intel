@@ -1,13 +1,16 @@
 """Unit tests for SQLite connection and schema initialization."""
 
 from pathlib import Path
+import sqlite3
 import pytest
 
+from policy_intel.config import EMBEDDING_DIM
 from policy_intel.storage.db import (
     SCHEMA_VERSION,
     document_exists,
     get_connection,
     init_db,
+    replace_document_chunks,
     upsert_document,
 )
 
@@ -125,3 +128,112 @@ def test_upsert_document_updates_when_hash_changes(tmp_path: Path) -> None:
         assert row["parsed_content"] == "Updated content"
         assert row["raw_content_hash"] == "hash_v2"
         assert row["created_at"] == created_before
+
+
+def _dummy_embedding(value: float) -> list[float]:
+    """Build a fixed-dimension vector matching EMBEDDING_DIM for DB tests."""
+    return [value] * EMBEDDING_DIM
+
+
+def test_replace_document_chunks_syncs_fts_and_vec(tmp_path: Path) -> None:
+    """Chunk replacement keeps chunks, chunks_fts, and chunks_vec in sync."""
+    db_path = tmp_path / "test.db"
+    init_db(db_path)
+
+    with get_connection(db_path) as conn:
+        doc_id = upsert_document(conn, _sample_doc())
+        first_ids = replace_document_chunks(
+            conn,
+            doc_id,
+            [
+                {"chunk_index": 0, "chunk_text": "Semiconductor policy", "embedding": _dummy_embedding(0.1)},
+                {"chunk_index": 1, "chunk_text": "Budget allocation", "embedding": _dummy_embedding(0.2)},
+            ],
+        )
+        assert len(first_ids) == 2
+        assert conn.execute("SELECT COUNT(*) FROM chunks").fetchone()[0] == 2
+        fts_hits = conn.execute(
+            "SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH 'Semiconductor'"
+        ).fetchall()
+        assert [row["rowid"] for row in fts_hits] == [first_ids[0]]
+        assert conn.execute("SELECT COUNT(*) FROM chunks_vec").fetchone()[0] == 2
+
+        second_ids = replace_document_chunks(
+            conn,
+            doc_id,
+            [{"chunk_index": 0, "chunk_text": "Maritime trade", "embedding": _dummy_embedding(0.3)}],
+        )
+        assert len(second_ids) == 1
+        assert conn.execute("SELECT COUNT(*) FROM chunks").fetchone()[0] == 1
+        assert conn.execute("SELECT COUNT(*) FROM chunks_vec").fetchone()[0] == 1
+        assert (
+            conn.execute(
+                "SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH 'Semiconductor'"
+            ).fetchall()
+            == []
+        )
+        assert (
+            conn.execute(
+                "SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH 'Maritime'"
+            ).fetchone()["rowid"]
+            == second_ids[0]
+        )
+
+
+def test_replace_document_chunks_rolls_back_on_error(tmp_path: Path) -> None:
+    """A failure mid-replacement rolls back all chunk, FTS, and vec changes."""
+    db_path = tmp_path / "test.db"
+    init_db(db_path)
+
+    with get_connection(db_path) as conn:
+        doc_id = upsert_document(conn, _sample_doc())
+        replace_document_chunks(
+            conn,
+            doc_id,
+            [{"chunk_index": 0, "chunk_text": "Original chunk", "embedding": _dummy_embedding(0.1)}],
+        )
+
+    with pytest.raises(sqlite3.OperationalError):
+        with get_connection(db_path) as conn:
+            replace_document_chunks(
+                conn,
+                doc_id,
+                [{"chunk_index": 0, "chunk_text": "Bad vec", "embedding": [0.1, 0.2]}],
+            )
+
+    with get_connection(db_path) as conn:
+        rows = conn.execute("SELECT chunk_text FROM chunks WHERE document_id = ?", (doc_id,)).fetchall()
+        assert [row["chunk_text"] for row in rows] == ["Original chunk"]
+        assert conn.execute("SELECT COUNT(*) FROM chunks_vec").fetchone()[0] == 1
+        assert (
+            conn.execute(
+                "SELECT COUNT(*) FROM chunks_fts WHERE chunks_fts MATCH 'Original'"
+            ).fetchone()[0]
+            == 1
+        )
+        assert (
+            conn.execute(
+                "SELECT COUNT(*) FROM chunks_fts WHERE chunks_fts MATCH 'Bad'"
+            ).fetchone()[0]
+            == 0
+        )
+
+
+def test_init_db_migrates_v1_to_v2(tmp_path: Path) -> None:
+    """init_db upgrades a v1 database to v2 with chunks, FTS5, and vec0 tables."""
+    db_path = tmp_path / "v1.db"
+    with get_connection(db_path) as conn:
+        conn.execute("CREATE TABLE documents (id INTEGER PRIMARY KEY) STRICT")
+        conn.execute("PRAGMA user_version = 1")
+
+    init_db(db_path)
+
+    with get_connection(db_path) as conn:
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
+        tables = {
+            row["name"]
+            for row in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table'"
+            ).fetchall()
+        }
+        assert {"documents", "chunks", "chunks_fts", "chunks_vec"}.issubset(tables)

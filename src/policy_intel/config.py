@@ -23,3 +23,7 @@ FETCH_DELAY_SECONDS = 0.5 # Polite pause between consecutive release fetches
 # When True, re-fetch HTML for already-stored PRIDs to check for upstream HTML edits
 # When True, this can increase load on pib servers, so it is False by default
 REFETCH_STORED_RELEASES = False
+
+# Embedding model configuration (changing this requires rebuilding chunks_vec)
+EMBEDDING_MODEL = "opensearch-project/opensearch-neural-embed-v1"
+EMBEDDING_DIM = 2048
