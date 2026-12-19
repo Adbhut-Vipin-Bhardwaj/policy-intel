@@ -50,7 +50,7 @@
 ## Milestone 2: Layout-Aware Chunking & Hybrid Search
 *Goal: Build naive vector search first, observe failure on ministry/date/acronym queries, then upgrade to Hybrid Search (Metadata Filter + BM25 + Vector).*
 
-- [ ] **2.1 Chunks Schema (`schema.sql` + `db.py`)**
+- [x] **2.1 Chunks Schema (`schema.sql` + `db.py`)**
   - Add `chunks` table (`id`, `document_id` with `ON DELETE CASCADE`, `chunk_index`, `chunk_text`).
   - Add `chunks_fts` (`FTS5` virtual table) for BM25 keyword search.
   - Load `sqlite-vec` and add `chunks_vec` (`vec0` virtual table) for vector embeddings.
