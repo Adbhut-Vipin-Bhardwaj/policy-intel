@@ -7,7 +7,7 @@
 
 ---
 
-## Milestone 1: Idempotent Ingestion Pipeline (In Progress)
+## Milestone 1: Idempotent Ingestion Pipeline (Complete)
 *Goal: Pull live PIB RSS releases, archive raw HTML, parse clean Markdown, and store in SQLite with zero duplicates on re-runs.*
 
 - [x] **1.1 Database & Schema**
@@ -41,7 +41,7 @@
     2. Run it a second time immediately → inserts **0 new rows** and makes **0 HTML network calls**.
     3. Inspect 2 rows in `sqlite3` to verify clean Markdown tables, no Base64 strings, no trailing initials, and valid UTC ISO-8601 dates.
 
-- [ ] **1.6 Stdlib Logging (`pib.py` + `run_ingest.py`)**
+- [x] **1.6 Stdlib Logging (`pib.py` + `run_ingest.py`)**
   - Use `logging.getLogger(__name__)` in library modules (`pib.py`, `parser.py`) to log retries and ingested/skipped counts without polluting `stdout`.
   - Configure `logging.basicConfig(...)` (with `--verbose` toggle) in CLI entrypoints (`scripts/run_ingest.py`).
 
