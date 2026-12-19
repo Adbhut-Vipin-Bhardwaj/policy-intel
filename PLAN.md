@@ -56,7 +56,7 @@
   - Load `sqlite-vec` and add `chunks_vec` (`vec0` virtual table) for vector embeddings.
   - Wrap document chunk regeneration in a single SQLite transaction.
 
-- [ ] **2.2 Layout-Aware Chunker (`src/policy_intel/retrieval/chunker.py`)**
+- [x] **2.2 Layout-Aware Chunker (`src/policy_intel/retrieval/chunker.py`)**
   - Split `documents.parsed_content` by Markdown headings/paragraphs (~400–600 tokens with small overlap).
   - **Rule:** Never split a Markdown table (`| ... |`) in the middle.
   - **Rule:** Replace `![alt](https://...)` with `[Image: alt]` (or `[Image]`) in `chunk_text` so URLs don't pollute search scores while signaling the agent an image exists.
