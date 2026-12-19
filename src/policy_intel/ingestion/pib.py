@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 import hashlib
+import logging
 from pathlib import Path
 import time
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
@@ -24,6 +25,8 @@ from policy_intel.config import (
 )
 from policy_intel.ingestion.parser import parse_release_html
 from policy_intel.storage.db import document_exists, get_connection, init_db, upsert_document
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -70,14 +73,32 @@ def _get_with_retry(
             if response.status_code == 429 or response.status_code >= 500:
                 if attempt == max_retries:
                     response.raise_for_status()
-                time.sleep(base_delay * (2**attempt))
+                delay = base_delay * (2**attempt)
+                logger.warning(
+                    "HTTP %s for %s; retrying in %.1fs (attempt %d/%d)",
+                    response.status_code,
+                    url,
+                    delay,
+                    attempt + 1,
+                    max_retries,
+                )
+                time.sleep(delay)
                 continue
             response.raise_for_status()
             return response
-        except httpx.TransportError:
+        except httpx.TransportError as exc:
             if attempt == max_retries:
                 raise
-            time.sleep(base_delay * (2**attempt))
+            delay = base_delay * (2**attempt)
+            logger.warning(
+                "Transport error for %s (%s); retrying in %.1fs (attempt %d/%d)",
+                url,
+                exc,
+                delay,
+                attempt + 1,
+                max_retries,
+            )
+            time.sleep(delay)
 
     raise RuntimeError(f"Unreachable retry loop exit for {url}")
 
@@ -157,10 +178,12 @@ def ingest_pib_releases(
         follow_redirects=True,
     ) as client:
         items = fetch_rss_items(rss_url=rss_url, client=client)
+        logger.info("Discovered %d RSS items from PIB", len(items))
 
         with get_connection(db_path) as conn:
             for item in items:
                 if not refetch_stored and document_exists(conn, "pib", item.prid):
+                    logger.debug("Skipping existing PRID %s", item.prid)
                     skipped += 1
                     continue
 
@@ -190,10 +213,17 @@ def ingest_pib_releases(
                 )
                 # Commit per release so a network/parse error later doesn't roll back earlier docs
                 conn.commit()
+                logger.info("Ingested PRID %s (%s)", item.prid, parsed["published_at"])
                 inserted += 1
 
                 if delay_seconds > 0:
                     time.sleep(delay_seconds)
 
+    logger.info(
+        "Ingest finished: discovered=%d inserted=%d skipped=%d",
+        len(items),
+        inserted,
+        skipped,
+    )
     return {"discovered": len(items), "inserted": inserted, "skipped": skipped}
 

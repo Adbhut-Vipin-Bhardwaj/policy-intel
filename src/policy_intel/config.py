@@ -16,7 +16,7 @@ PIB_RSS_URL = (
     f"?ModId={PIB_MOD_ID}&Lang={PIB_LANG}&Regid={PIB_REGID}&reg={PIB_REG}"
 )
 REQUEST_TIMEOUT_SECONDS = 20.0
-MAX_RETRIES = 3
+MAX_RETRIES = 2
 RETRY_BASE_DELAY_SECONDS = 1.0
 USER_AGENT = "policy-intel/0.1 (+local-research)"
 FETCH_DELAY_SECONDS = 0.5 # Polite pause between consecutive release fetches
