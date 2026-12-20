@@ -78,3 +78,97 @@ def get_full_release(
         "parsed_content": doc["parsed_content"],
     }
 
+
+TOOL_SCHEMAS: list[dict[str, Any]] = [
+    {
+        "type": "function",
+        "function": {
+            "name": "search_releases",
+            "description": (
+                "Search indexed policy releases using hybrid keyword + semantic search. "
+                "Returns top matching snippets with document_id, title, issuing_authority, "
+                "published_at, and url."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string",
+                        "description": "Search query (keywords, acronyms, or natural-language question).",
+                    },
+                    "issuing_authority": {
+                        "type": "string",
+                        "description": "Optional exact issuing ministry/authority filter.",
+                    },
+                    "date_from": {
+                        "type": "string",
+                        "description": "Optional inclusive lower date bound (YYYY-MM-DD or UTC ISO-8601).",
+                    },
+                    "date_to": {
+                        "type": "string",
+                        "description": "Optional inclusive upper date bound (YYYY-MM-DD or UTC ISO-8601).",
+                    },
+                },
+                "required": ["query"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_full_release",
+            "description": (
+                "Fetch the full Markdown content (including tables and image URLs) for a "
+                "single release by its document_id."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "document_id": {
+                        "type": "integer",
+                        "description": "The document_id returned by search_releases.",
+                    },
+                },
+                "required": ["document_id"],
+            },
+        },
+    },
+]
+
+
+def dispatch_tool(
+    name: str,
+    arguments: dict[str, Any],
+    *,
+    conn: sqlite3.Connection | None = None,
+    db_path: Path = DB_PATH,
+    embed_fn: Callable[[str], list[float]] = embed_query,
+) -> Any:
+    """Execute a named agent tool with validated arguments."""
+    if name == "search_releases":
+        query = arguments.get("query")
+        if not isinstance(query, str):
+            return {"error": "query must be a string"}
+        for field in ("issuing_authority", "date_from", "date_to"):
+            value = arguments.get(field)
+            if value is not None and not isinstance(value, str):
+                return {"error": f"{field} must be a string or null"}
+        return search_releases(
+            query=query,
+            issuing_authority=arguments.get("issuing_authority"),
+            date_from=arguments.get("date_from"),
+            date_to=arguments.get("date_to"),
+            conn=conn,
+            db_path=db_path,
+            embed_fn=embed_fn,
+        )
+
+    if name == "get_full_release":
+        raw_id = arguments.get("document_id")
+        if isinstance(raw_id, bool) or not isinstance(raw_id, int):
+            return {"error": "document_id must be an integer"}
+        doc = get_full_release(raw_id, conn=conn, db_path=db_path)
+        return doc if doc is not None else {"error": f"Document {raw_id} not found"}
+
+    return {"error": f"Unknown tool: {name}"}
+
