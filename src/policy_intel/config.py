@@ -27,3 +27,8 @@ REFETCH_STORED_RELEASES = False
 # Embedding model configuration (changing this requires rebuilding chunks_vec)
 EMBEDDING_MODEL = "opensearch-project/opensearch-neural-embed-v1"
 EMBEDDING_DIM = 2048
+
+# Hybrid search defaults
+DEFAULT_TOP_K = 5
+SEARCH_CANDIDATE_POOL = 20
+RRF_K = 60

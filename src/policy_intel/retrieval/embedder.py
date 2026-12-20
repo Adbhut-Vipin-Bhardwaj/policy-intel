@@ -1,0 +1,53 @@
+"""Local embedding helper using sentence-transformers."""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+from policy_intel.config import EMBEDDING_DIM, EMBEDDING_MODEL
+
+logger = logging.getLogger(__name__)
+
+_MODEL_CACHE: dict[str, Any] = {}
+
+
+def _get_model(model_name: str = EMBEDDING_MODEL) -> Any:
+    """Lazy-load and cache a SentenceTransformer model by name."""
+    if model_name not in _MODEL_CACHE:
+        from sentence_transformers import SentenceTransformer
+
+        logger.info("Loading embedding model: %s", model_name)
+        _MODEL_CACHE[model_name] = SentenceTransformer(model_name)
+    return _MODEL_CACHE[model_name]
+
+
+def _validate_dim(embedding: list[float], expected_dim: int = EMBEDDING_DIM) -> list[float]:
+    if len(embedding) != expected_dim:
+        raise ValueError(
+            f"Embedding dimension mismatch: got {len(embedding)}, expected {expected_dim}"
+        )
+    return embedding
+
+
+def embed_texts(
+    texts: list[str],
+    model_name: str = EMBEDDING_MODEL,
+) -> list[list[float]]:
+    """Embed document chunks without a query instruction prompt."""
+    if not texts:
+        return []
+
+    model = _get_model(model_name)
+    vectors = model.encode(texts, normalize_embeddings=True)
+    return [_validate_dim(vec.tolist()) for vec in vectors]
+
+
+def embed_query(
+    query: str,
+    model_name: str = EMBEDDING_MODEL,
+) -> list[float]:
+    """Embed a search query using the model's asymmetric query prompt."""
+    model = _get_model(model_name)
+    vector = model.encode_query(query, normalize_embeddings=True)
+    return _validate_dim(vector.tolist())

@@ -5,6 +5,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+import re
 import sqlite3
 from typing import Any
 
@@ -255,3 +256,143 @@ def replace_document_chunks(
             chunk_ids.append(chunk_id)
 
         return chunk_ids
+
+
+def _build_document_filters(
+    issuing_authority: str | None = None,
+    date_from: str | None = None,
+    date_to: str | None = None,
+) -> tuple[list[str], list[Any]]:
+    """Build parameterized WHERE clauses for document metadata filtering."""
+    clauses: list[str] = []
+    params: list[Any] = []
+    if issuing_authority:
+        clauses.append("d.issuing_authority = ?")
+        params.append(issuing_authority)
+    if date_from:
+        clauses.append("d.published_at >= ?")
+        params.append(date_from)
+    if date_to:
+        # Date-only upper bound must include the full day against UTC ISO timestamps
+        upper_bound = f"{date_to}T23:59:59Z" if len(date_to) == 10 else date_to
+        clauses.append("d.published_at <= ?")
+        params.append(upper_bound)
+    return clauses, params
+
+
+def _build_fts_query(query: str) -> str:
+    """Convert raw user text into a safe FTS5 OR query of quoted tokens."""
+    tokens = re.findall(r"[A-Za-z0-9]+", query)
+    if not tokens:
+        return ""
+    return " OR ".join(f'"{token}"' for token in tokens)
+
+
+def search_fts(
+    conn: sqlite3.Connection,
+    query: str,
+    issuing_authority: str | None = None,
+    date_from: str | None = None,
+    date_to: str | None = None,
+    limit: int = 20,
+) -> list[dict[str, Any]]:
+    """Search chunks with FTS5 BM25 and optional metadata filters."""
+    fts_query = _build_fts_query(query)
+    if not fts_query or limit <= 0:
+        return []
+
+    clauses = ["chunks_fts MATCH ?"]
+    params: list[Any] = [fts_query]
+    filter_clauses, filter_params = _build_document_filters(
+        issuing_authority=issuing_authority,
+        date_from=date_from,
+        date_to=date_to,
+    )
+    clauses.extend(filter_clauses)
+    params.extend(filter_params)
+    params.append(limit)
+
+    where_sql = " AND ".join(clauses)
+    rows = conn.execute(
+        f"""
+        SELECT
+            c.id AS chunk_id,
+            c.document_id,
+            d.external_id,
+            d.title,
+            d.issuing_authority,
+            d.published_at,
+            d.url,
+            c.chunk_index,
+            c.chunk_text,
+            bm25(chunks_fts) AS bm25_score
+        FROM chunks_fts
+        JOIN chunks c ON c.id = chunks_fts.rowid
+        JOIN documents d ON d.id = c.document_id
+        WHERE {where_sql}
+        ORDER BY bm25_score ASC
+        LIMIT ?
+        """,
+        params,
+    ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def search_vec(
+    conn: sqlite3.Connection,
+    query_embedding: list[float],
+    issuing_authority: str | None = None,
+    date_from: str | None = None,
+    date_to: str | None = None,
+    limit: int = 20,
+) -> list[dict[str, Any]]:
+    """Search chunks with sqlite-vec KNN and optional metadata pre-filtering."""
+    if limit <= 0:
+        return []
+
+    filter_clauses, filter_params = _build_document_filters(
+        issuing_authority=issuing_authority,
+        date_from=date_from,
+        date_to=date_to,
+    )
+
+    if filter_clauses:
+        filter_sql = " AND ".join(filter_clauses)
+        candidate_sql = f"""
+            AND v.chunk_id IN (
+                SELECT c.id
+                FROM chunks c
+                JOIN documents d ON d.id = c.document_id
+                WHERE {filter_sql}
+            )
+        """
+    else:
+        candidate_sql = ""
+
+    params: list[Any] = [sqlite_vec.serialize_float32(query_embedding), limit]
+    params.extend(filter_params)
+
+    rows = conn.execute(
+        f"""
+        SELECT
+            c.id AS chunk_id,
+            c.document_id,
+            d.external_id,
+            d.title,
+            d.issuing_authority,
+            d.published_at,
+            d.url,
+            c.chunk_index,
+            c.chunk_text,
+            v.distance
+        FROM chunks_vec v
+        JOIN chunks c ON c.id = v.chunk_id
+        JOIN documents d ON d.id = c.document_id
+        WHERE v.embedding MATCH ?
+          AND k = ?
+          {candidate_sql}
+        ORDER BY v.distance ASC
+        """,
+        params,
+    ).fetchall()
+    return [dict(row) for row in rows]
