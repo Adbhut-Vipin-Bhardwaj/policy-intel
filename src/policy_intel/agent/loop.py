@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 import json
 import logging
 from pathlib import Path
 import sqlite3
 from typing import Any
 
-from policy_intel.agent.llm import chat_completion
+from policy_intel.agent.llm import chat_completion, chat_completion_stream
 from policy_intel.agent.tools import TOOL_SCHEMAS, dispatch_tool
 from policy_intel.config import AGENT_MAX_STEPS, DB_PATH
 from policy_intel.retrieval.embedder import embed_query
@@ -104,6 +104,98 @@ def run_agent(
             )
 
     return {
+        "answer": "Not found in ingested releases (reached max reasoning steps).",
+        "steps": max_steps,
+        "tool_calls": trace,
+    }
+
+
+def run_agent_stream(
+    question: str,
+    *,
+    max_steps: int = AGENT_MAX_STEPS,
+    chat_stream_fn: Callable[..., Iterator[dict[str, Any]]] = chat_completion_stream,
+    conn: sqlite3.Connection | None = None,
+    db_path: Path = DB_PATH,
+    embed_fn: Callable[[str], list[float]] = embed_query,
+) -> Iterator[dict[str, Any]]:
+    """Run the ReAct loop and yield token, tool_call, and done events."""
+    messages: list[dict[str, Any]] = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": question},
+    ]
+    trace: list[dict[str, Any]] = []
+
+    for step in range(1, max_steps + 1):
+        is_final_step = step == max_steps
+        if is_final_step and trace:
+            messages.append(
+                {
+                    "role": "user",
+                    "content": (
+                        "Tool step limit reached. Answer now using only the tool results "
+                        "already gathered, citing [DOC:<document_id>] for every claim, or "
+                        'reply "Not found in ingested releases".'
+                    ),
+                }
+            )
+
+        assistant_msg: dict[str, Any] | None = None
+        for event in chat_stream_fn(
+            messages,
+            tools=None if is_final_step else TOOL_SCHEMAS,
+        ):
+            if event.get("type") == "token":
+                yield {"type": "token", "step": step, "text": event["text"]}
+            elif event.get("type") == "message":
+                assistant_msg = event["message"]
+
+        if assistant_msg is None:
+            raise RuntimeError(f"Stream ended without a final message event at step {step}")
+        messages.append(assistant_msg)
+
+        tool_calls = assistant_msg.get("tool_calls") or []
+        if not tool_calls:
+            yield {
+                "type": "done",
+                "answer": (assistant_msg.get("content") or "").strip(),
+                "steps": step,
+                "tool_calls": trace,
+            }
+            return
+
+        for call in tool_calls:
+            fn_spec = call.get("function") or {}
+            tool_name = str(fn_spec.get("name") or "")
+            args, parse_error = _parse_tool_arguments(fn_spec.get("arguments"))
+
+            if parse_error is not None:
+                logger.warning("Step %d tool %s bad arguments: %s", step, tool_name, parse_error)
+                result: Any = {"error": parse_error}
+            else:
+                logger.info("Step %d calling %s(%s)", step, tool_name, args)
+                result = dispatch_tool(
+                    tool_name,
+                    args or {},
+                    conn=conn,
+                    db_path=db_path,
+                    embed_fn=embed_fn,
+                )
+
+            entry = {"step": step, "name": tool_name, "arguments": args or {}, "result": result}
+            trace.append(entry)
+            yield {"type": "tool_call", **entry}
+            messages.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": call.get("id", ""),
+                    "name": tool_name,
+                    "content": json.dumps(result, ensure_ascii=False),
+                }
+            )
+
+    yield {
+        "type": "done",
         "answer": "Not found in ingested releases (reached max reasoning steps).",
         "steps": max_steps,
         "tool_calls": trace,

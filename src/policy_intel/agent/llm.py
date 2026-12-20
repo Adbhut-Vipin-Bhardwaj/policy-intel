@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+import json
 import logging
 import time
 from typing import Any
@@ -75,6 +77,146 @@ def chat_completion(
             return choices[0]["message"]
         except httpx.TransportError as exc:
             if attempt == max_retries:
+                raise
+            delay = base_delay * (2**attempt)
+            logger.warning(
+                "Transport error for %s (%s); retrying in %.1fs (attempt %d/%d)",
+                url,
+                exc,
+                delay,
+                attempt + 1,
+                max_retries,
+            )
+            time.sleep(delay)
+
+    raise RuntimeError(f"Exhausted retries for {url}")
+
+
+def _merge_tool_call_delta(
+    acc: dict[int, dict[str, Any]],
+    delta_calls: list[dict[str, Any]],
+) -> None:
+    """Merge streamed OpenAI-compatible tool_call fragments keyed by index."""
+    for tc in delta_calls:
+        idx = int(tc.get("index", 0))
+        entry = acc.setdefault(
+            idx,
+            {
+                "id": "",
+                "type": tc.get("type") or "function",
+                "function": {"name": "", "arguments": ""},
+            },
+        )
+        if tc.get("id"):
+            entry["id"] = tc["id"]
+        if tc.get("type"):
+            entry["type"] = tc["type"]
+        fn_delta = tc.get("function") or {}
+        if fn_delta.get("name"):
+            entry["function"]["name"] += fn_delta["name"]
+        if fn_delta.get("arguments"):
+            entry["function"]["arguments"] += fn_delta["arguments"]
+
+
+def chat_completion_stream(
+    messages: list[dict[str, Any]],
+    *,
+    tools: list[dict[str, Any]] | None = None,
+    model: str = LLM_MODEL,
+    base_url: str = LLM_BASE_URL,
+    api_key: str = LLM_API_KEY,
+    timeout: float = LLM_TIMEOUT_SECONDS,
+    max_retries: int = MAX_RETRIES,
+    base_delay: float = RETRY_BASE_DELAY_SECONDS,
+) -> Iterator[dict[str, Any]]:
+    """Stream SSE chat completion chunks, yielding token events and a final message event.
+
+    Yields:
+        {"type": "token", "text": str} for each non-empty content delta.
+        {"type": "message", "message": dict} once at the end with the assembled
+            OpenAI-compatible assistant message (including merged tool_calls).
+    """
+    url = f"{base_url.rstrip('/')}/chat/completions"
+
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+
+    payload: dict[str, Any] = {
+        "model": model,
+        "messages": messages,
+        "stream": True,
+    }
+    if tools:
+        payload["tools"] = tools
+
+    for attempt in range(max_retries + 1):
+        emitted = False
+        content_parts: list[str] = []
+        tool_calls_acc: dict[int, dict[str, Any]] = {}
+        try:
+            with httpx.stream(
+                "POST",
+                url,
+                headers=headers,
+                json=payload,
+                timeout=timeout,
+            ) as response:
+                if response.status_code == 429 or response.status_code >= 500:
+                    if attempt == max_retries:
+                        response.raise_for_status()
+                    delay = base_delay * (2**attempt)
+                    logger.warning(
+                        "HTTP %s from %s; retrying in %.1fs (attempt %d/%d)",
+                        response.status_code,
+                        url,
+                        delay,
+                        attempt + 1,
+                        max_retries,
+                    )
+                    time.sleep(delay)
+                    continue
+                response.raise_for_status()
+
+                for raw_line in response.iter_lines():
+                    line = raw_line.strip()
+                    if not line or not line.startswith("data:"):
+                        continue
+                    data_str = line[5:].strip()
+                    if data_str == "[DONE]":
+                        break
+                    try:
+                        chunk = json.loads(data_str)
+                    except json.JSONDecodeError as exc:
+                        raise RuntimeError(f"Invalid SSE JSON from {url}: {data_str!r}") from exc
+
+                    choices = chunk.get("choices") or []
+                    if not choices:
+                        continue
+                    delta = choices[0].get("delta") or {}
+
+                    text = delta.get("content")
+                    if text:
+                        content_parts.append(text)
+                        emitted = True
+                        yield {"type": "token", "text": text}
+
+                    delta_calls = delta.get("tool_calls") or []
+                    if delta_calls:
+                        _merge_tool_call_delta(tool_calls_acc, delta_calls)
+
+            message: dict[str, Any] = {
+                "role": "assistant",
+                "content": "".join(content_parts),
+            }
+            if tool_calls_acc:
+                message["tool_calls"] = [
+                    tool_calls_acc[i] for i in sorted(tool_calls_acc)
+                ]
+            yield {"type": "message", "message": message}
+            return
+        except httpx.TransportError as exc:
+            if emitted or attempt == max_retries:
                 raise
             delay = base_delay * (2**attempt)
             logger.warning(
