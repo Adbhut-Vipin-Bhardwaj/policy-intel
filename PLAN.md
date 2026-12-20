@@ -71,14 +71,14 @@
 ## Milestone 3: Plain-Python Policy Agent
 *Goal: A transparent ~40-line ReAct tool-calling loop with strict citation enforcement.*
 
-- [ ] **3.1 Agent Tools (`src/policy_intel/agent/tools.py`)**
+- [x] **3.1 Agent Tools (`src/policy_intel/agent/tools.py`)**
   - `search_releases(query: str, issuing_authority: str | None = None, date_from: str | None = None, date_to: str | None = None)` → returns top 5 chunks with `document_id`, `title`, `issuing_authority`, `published_at`, `snippet`.
   - `get_full_release(document_id: int)` → returns full `documents.parsed_content` (including tables and image URLs).
 
 - [ ] **3.2 ReAct Loop (`src/policy_intel/agent/loop.py`)**
   - Plain Python loop with `max_steps = 5` cap.
   - System prompt enforces:
-    - Cite every factual claim with `[PRID:<external_id>]`.
+    - Cite every factual claim with `[DOC:<document_id>]`.
     - If sources don't contain the answer, explicitly say `"Not found in ingested releases"`.
     - If a strict ministry filter returns 0 hits, broaden the search (`issuing_authority=None`).
 

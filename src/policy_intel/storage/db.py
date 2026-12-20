@@ -455,3 +455,28 @@ def get_documents_for_indexing(
             """
         ).fetchall()
     return [dict(row) for row in rows]
+
+
+def get_document_by_id(
+    conn: sqlite3.Connection,
+    document_id: int,
+) -> dict[str, Any] | None:
+    """Return full metadata and parsed Markdown for a single document, or None."""
+    row = conn.execute(
+        """
+        SELECT
+            id,
+            source,
+            external_id,
+            title,
+            subtitle,
+            url,
+            issuing_authority,
+            published_at,
+            parsed_content
+        FROM documents
+        WHERE id = ?
+        """,
+        (document_id,),
+    ).fetchone()
+    return dict(row) if row is not None else None
