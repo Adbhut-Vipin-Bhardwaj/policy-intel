@@ -46,7 +46,7 @@ One-shot question:
 uv run --env-file .env python scripts/run_agent.py "What was approved in the latest Cabinet meeting?"
 ```
 
-Interactive terminal prompt (each question runs as a fresh, stateless conversation; add `--show-trace` to print tool calls, or `-v` for DEBUG logs):
+Interactive terminal prompt (each question runs as a fresh, stateless conversation; streams tokens by default, pass `--no-stream` to disable, `--show-trace` to print tool calls, or `-v` for DEBUG logs):
 
 ```bash
 uv run --env-file .env python scripts/run_agent.py --show-trace
@@ -81,5 +81,6 @@ sqlite3 data/policy_intel.db "SELECT external_id, issuing_authority, published_a
 - `src/policy_intel/retrieval/` — Layout-aware chunker (`chunker.py`), embedder (`embedder.py`), and hybrid search (`search.py`)
 - `src/policy_intel/agent/` — Tools (`tools.py`), OpenAI-compatible client (`llm.py`), ReAct loop (`loop.py`), and `system_prompt.md`
 - `scripts/` — CLI entrypoints (`run_ingest.py`, `run_index.py`, `run_agent.py`)
+- `docs/` — Design notes (`chunking.md`)
 - `tests/` — Offline unit tests (`pytest`)
 
