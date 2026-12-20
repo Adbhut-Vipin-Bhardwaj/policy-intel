@@ -1,6 +1,6 @@
 # Policy Intelligence Agent
 
-A local-first, plain-Python **Policy Intelligence Agent** that ingests Indian Press Information Bureau (PIB) press releases into SQLite (`data/policy_intel.db`) with raw HTML archival (`data/raw/pib/`), clean Markdown parsing, and hybrid retrieval (in progress).
+A local-first, plain-Python **Policy Intelligence Agent** that ingests Indian Press Information Bureau (PIB) press releases into SQLite (`data/policy_intel.db`) with raw HTML archival (`data/raw/pib/`), clean Markdown parsing, hybrid search (`FTS5` + `sqlite-vec`), and a plain-Python ReAct tool-calling loop.
 
 ## Setup
 
@@ -8,7 +8,10 @@ Requires Python 3.13+ and [`uv`](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync
+cp .env.example .env
 ```
+
+Set `LLM_BASE_URL`, `LLM_MODEL`, and `LLM_API_KEY` in `.env` (for example, OpenRouter by default or a local `llama.cpp` server). `.env` is gitignored.
 
 ## Usage
 
@@ -27,6 +30,36 @@ uv run python scripts/run_ingest.py --refetch
 
 > Note: We currently do not have option to refresh rows even when the raw HTML content is unchanged.
 
+### Chunk & Embed Releases
+Chunks `documents.parsed_content`, populates `chunks_fts` (BM25) and `chunks_vec` (embeddings), skipping already-indexed documents:
+
+```bash
+uv run python scripts/run_index.py
+```
+
+Pass `--rebuild` to re-chunk and re-embed all stored documents.
+
+### Run the Agent
+One-shot question:
+
+```bash
+uv run --env-file .env python scripts/run_agent.py "What was approved in the latest Cabinet meeting?"
+```
+
+Interactive terminal prompt (each question runs as a fresh, stateless conversation; add `--show-trace` to print tool calls, or `-v` for DEBUG logs):
+
+```bash
+uv run --env-file .env python scripts/run_agent.py --show-trace
+```
+
+To use a local `llama.cpp` server instead of OpenRouter, update `.env`:
+
+```bash
+LLM_BASE_URL=http://localhost:8080/v1
+LLM_MODEL=your-local-model
+LLM_API_KEY=
+```
+
 ### Run Tests
 
 ```bash
@@ -42,9 +75,11 @@ sqlite3 data/policy_intel.db "SELECT external_id, issuing_authority, published_a
 
 ## Project Layout
 
-- `src/policy_intel/config.py` — Feed URLs, paths, timeouts, and retry settings
+- `src/policy_intel/config.py` — Paths, feed URLs, embedding/search defaults, and LLM env config
 - `src/policy_intel/storage/` — SQLite schema (`schema.sql`) and helpers (`db.py`)
 - `src/policy_intel/ingestion/` — PIB RSS/HTML fetcher (`pib.py`) and offline HTML-to-Markdown parser (`parser.py`)
-- `scripts/run_ingest.py` — Ingestion CLI entrypoint
+- `src/policy_intel/retrieval/` — Layout-aware chunker (`chunker.py`), embedder (`embedder.py`), and hybrid search (`search.py`)
+- `src/policy_intel/agent/` — Tools (`tools.py`), OpenAI-compatible client (`llm.py`), ReAct loop (`loop.py`), and `system_prompt.txt`
+- `scripts/` — CLI entrypoints (`run_ingest.py`, `run_index.py`, `run_agent.py`)
 - `tests/` — Offline unit tests (`pytest`)
 
