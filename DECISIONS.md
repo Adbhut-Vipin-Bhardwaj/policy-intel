@@ -6,8 +6,8 @@ First working on the `press_releases` table
 - title
 - subtitle
 - url
-- raw_text
-- raw_text_hash
+- raw_content
+- raw_content_hash
 - issuing_ministry
 - published_at
 - created_at
@@ -20,8 +20,8 @@ First working on the `press_releases` table
 - title
 - subtitle
 - url
-- raw_text_path
-- raw_text_hash
+- raw_content_path
+- raw_content_hash
 - parsed_content
 - issuing_authority
 - published_at
@@ -37,11 +37,11 @@ Constraint: (source, external_id) is unique
 
 #### When to put in DB vs When to put in separate storage
 
-| Factor         | Put in DB                                            | Put in separate storage                                |
-| -------------- | ---------------------------------------------------- | ------------------------------------------------------ |
-| Querying       | If we need to query based on that content            | We only have to fetch the full blob/file by its ID     |
-| Size & Type    | Small to Medium text, a few KB                       | Large/Binary files like images, PDFs, etc.             |
-| Access Pattern | Need to access the the content often through app/API | Only have to read the content rarely, archival storage |
+| Factor         | Put in DB                                        | Put in separate storage                                |
+| -------------- | ------------------------------------------------ | ------------------------------------------------------ |
+| Querying       | If we need to query based on that content        | We only have to fetch the full blob/file by its ID     |
+| Size & Type    | Small to Medium text, a few KB                   | Large/Binary files like images, PDFs, etc.             |
+| Access Pattern | Need to access the content often through app/API | Only have to read the content rarely, archival storage |
 
 
 ### Database types and when to use which one
@@ -53,7 +53,7 @@ Constraint: (source, external_id) is unique
 | Key-Value                                        | Hash map in RAM                                        | Redis, DynamoDB                         | For sub-millisecond lookups for a single exact key (caching)                           |
 | Document                                         | Nested JSON blobs                                      | MongoDB                                 | messy, nested data which changes shape often                                           |
 | Search Engine                                    | Getting doc list from word                             | Elasticsearch, OpenSearch               | For heavy full text search (BM25), fuzzy typo matching etc.                            |
-| Vector                                           | Semantic search                                        | Pinecone, Milvus                        | Fast approximate nearest meighbor search across tens of millions of embeddings         |
+| Vector                                           | Semantic search                                        | Pinecone, Milvus                        | Fast approximate nearest neighbor search across tens of millions of embeddings         |
 
 **General Rules**
 - Default to OLTP, move to specialized DB when you hit a bottleneck.
@@ -75,15 +75,17 @@ Use dataclass/BaseSettings when:
 ### Some ingestion related stuff
 
 - **Storing relative paths in DB** because that makes it easier to move/rename the location of the project. Like if storage was on S3, we would store object key, so we could swap buckets easily if we wanted, without db migration.
-- **Not using ORM here** because we will use BM25 and vetor search. And our v1 tables are not complex enough to justify the time it would take to setup an ORM to use with that. Plain SQL is good enough.
-- **`REFETCH_STORED_RELEASES` is false be default** because it can increase load on pib servers and we might not need it that often. When enabled, the content hash will guard against rechunking/re-embedding if the content hasn't changed. No force-refresh of unchanged content as of now.
+- **Not using ORM here** because we will use BM25 and vector search. And our v1 tables are not complex enough to justify the time it would take to setup an ORM to use with that. Plain SQL is good enough.
+- **`REFETCH_STORED_RELEASES` is false by default** because it can increase load on pib servers and we might not need it that often. When enabled, the content hash will guard against rechunking/re-embedding if the content hasn't changed. No force-refresh of unchanged content as of now.
 - `init_db` call once per `ingest_pib_releases` runs the db initialization on a fresh repo checkout.
 
 
 ### Model for embedding
 
 Using `opensearch-project/opensearch-neural-embed-v1` for embedding because it is the best model on MTEB leaderboard which is under 1B parameter count and does not require allowing remote code execution. It is also available under apache-2.0 license.
-
+- We are not using insert trigger on chunks table to populate the vector search index because embedding require model execution and takes some time. We are updating the index when we insert chunks in python code.
+  - `chunks` table does not store embedding blobs, and storing them there would increase disk usage because vectors would then be stored twice.
+  - Even a delete trigger would fail if the connection to the db did not have `vec0` extension loaded.
 
 ### Some search related stuff
 
