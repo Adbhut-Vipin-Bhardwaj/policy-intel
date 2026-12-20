@@ -84,3 +84,15 @@ sqlite3 data/policy_intel.db "SELECT external_id, issuing_authority, published_a
 - `docs/` — Design notes (`chunking.md`)
 - `tests/` — Offline unit tests (`pytest`)
 
+## Status
+
+**Done**
+- Idempotent PIB RSS ingestion, raw HTML archival, and clean Markdown parsing (UTC timestamps)
+- Layout-aware chunking and hybrid search (`FTS5` BM25 + `sqlite-vec` with RRF and metadata filters)
+- Plain-Python ReAct agent loop with citation enforcement and default SSE streaming (`--no-stream` to disable)
+
+**To Do**
+- Golden eval set and end-to-end benchmark runner
+- Keep the database fresh, because RSS feed only has ~20 most recent releases, so we should we able to have some backfill method.
+- Lightweight UI (helpful for interactive querying and eval curation later)
+
