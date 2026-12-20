@@ -207,3 +207,20 @@ def test_search_chunks_end_to_end_with_filters(tmp_path: Path) -> None:
 
         assert search_chunks("   ", conn=conn, embed_fn=_fail_embed) == []
 
+
+def test_search_fts_porter_stemming(tmp_path: Path) -> None:
+    db_path = tmp_path / "test.db"
+    init_db(db_path)
+    with get_connection(db_path) as conn:
+        _seed_doc(
+            conn,
+            external_id="501",
+            title="Solar Subsidy",
+            issuing_authority="Ministry of New and Renewable Energy",
+            published_at="2026-12-10T10:00:00Z",
+            chunk_text="Government announces new subsidy for rooftop solar panels.",
+            vec_index=0,
+        )
+        hits = search_fts(conn, "subsidies")
+        assert [h["external_id"] for h in hits] == ["501"]
+

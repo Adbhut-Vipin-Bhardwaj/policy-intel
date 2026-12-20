@@ -47,7 +47,7 @@
 
 ---
 
-## Milestone 2: Layout-Aware Chunking & Hybrid Search
+## Milestone 2: Layout-Aware Chunking & Hybrid Search (Complete)
 *Goal: Build naive vector search first, observe failure on ministry/date/acronym queries, then upgrade to Hybrid Search (Metadata Filter + BM25 + Vector).*
 
 - [x] **2.1 Chunks Schema (`schema.sql` + `db.py`)**
@@ -61,7 +61,7 @@
   - **Rule:** Never split a Markdown table (`| ... |`) in the middle.
   - **Rule:** Replace `![alt](https://...)` with `[Image: alt]` (or `[Image]`) in `chunk_text` so URLs don't pollute search scores while signaling the agent an image exists.
 
-- [ ] **2.3 Hybrid Search (`src/policy_intel/retrieval/search.py`)**
+- [x] **2.3 Hybrid Search (`src/policy_intel/retrieval/search.py`)**
   - Implement `search_chunks(query, issuing_authority=None, date_from=None, date_to=None, top_k=5)`.
   - Combine filtered `FTS5` (BM25) results and filtered `sqlite-vec` results using **Reciprocal Rank Fusion (RRF)**.
   - **Done Check:** Verify an acronym query (e.g., `"PLI"`) and a ministry+date filtered query return the exact right release in Top 3.

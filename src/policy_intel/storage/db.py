@@ -14,7 +14,7 @@ import sqlite_vec
 from policy_intel.config import DB_PATH, EMBEDDING_DIM
 
 SCHEMA_PATH = Path(__file__).with_name("schema.sql")
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 # Maps target version -> migration function (e.g. {2: _migrate_v1_to_v2})
 MIGRATIONS: dict[int, Callable[[sqlite3.Connection], None]] = {}
 
@@ -69,7 +69,42 @@ def _migrate_v1_to_v2(conn: sqlite3.Connection) -> None:
     _create_vec_table(conn, EMBEDDING_DIM)
 
 
+def _migrate_v2_to_v3(conn: sqlite3.Connection) -> None:
+    """Rebuild chunks_fts with Porter stemming without touching chunks or chunks_vec."""
+    conn.executescript(
+        """
+        DROP TRIGGER IF EXISTS chunks_ai;
+        DROP TRIGGER IF EXISTS chunks_ad;
+        DROP TRIGGER IF EXISTS chunks_au;
+        DROP TABLE IF EXISTS chunks_fts;
+
+        CREATE VIRTUAL TABLE chunks_fts USING fts5(
+            chunk_text,
+            content='chunks',
+            content_rowid='id',
+            tokenize='porter unicode61'
+        );
+
+        CREATE TRIGGER chunks_ai AFTER INSERT ON chunks BEGIN
+            INSERT INTO chunks_fts(rowid, chunk_text) VALUES (new.id, new.chunk_text);
+        END;
+
+        CREATE TRIGGER chunks_ad AFTER DELETE ON chunks BEGIN
+            INSERT INTO chunks_fts(chunks_fts, rowid, chunk_text) VALUES ('delete', old.id, old.chunk_text);
+        END;
+
+        CREATE TRIGGER chunks_au AFTER UPDATE ON chunks BEGIN
+            INSERT INTO chunks_fts(chunks_fts, rowid, chunk_text) VALUES ('delete', old.id, old.chunk_text);
+            INSERT INTO chunks_fts(rowid, chunk_text) VALUES (new.id, new.chunk_text);
+        END;
+
+        INSERT INTO chunks_fts(chunks_fts) VALUES('rebuild');
+        """
+    )
+
+
 MIGRATIONS[2] = _migrate_v1_to_v2
+MIGRATIONS[3] = _migrate_v2_to_v3
 
 
 @contextmanager
@@ -395,4 +430,28 @@ def search_vec(
         """,
         params,
     ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def get_documents_for_indexing(
+    conn: sqlite3.Connection,
+    *,
+    rebuild: bool = False,
+) -> list[dict[str, Any]]:
+    """Return documents needing chunking/embedding (all if rebuild=True)."""
+    if rebuild:
+        rows = conn.execute(
+            "SELECT id, external_id, title, parsed_content FROM documents ORDER BY id ASC"
+        ).fetchall()
+    else:
+        rows = conn.execute(
+            """
+            SELECT d.id, d.external_id, d.title, d.parsed_content
+            FROM documents d
+            WHERE NOT EXISTS (
+                SELECT 1 FROM chunks c WHERE c.document_id = d.id
+            )
+            ORDER BY d.id ASC
+            """
+        ).fetchall()
     return [dict(row) for row in rows]

@@ -36,7 +36,8 @@ ON chunks(document_id);
 CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts USING fts5(
     chunk_text,
     content='chunks',
-    content_rowid='id'
+    content_rowid='id',
+    tokenize='porter unicode61'
 );
 
 CREATE TRIGGER IF NOT EXISTS chunks_ai AFTER INSERT ON chunks BEGIN
