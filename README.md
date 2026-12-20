@@ -79,7 +79,7 @@ sqlite3 data/policy_intel.db "SELECT external_id, issuing_authority, published_a
 - `src/policy_intel/storage/` — SQLite schema (`schema.sql`) and helpers (`db.py`)
 - `src/policy_intel/ingestion/` — PIB RSS/HTML fetcher (`pib.py`) and offline HTML-to-Markdown parser (`parser.py`)
 - `src/policy_intel/retrieval/` — Layout-aware chunker (`chunker.py`), embedder (`embedder.py`), and hybrid search (`search.py`)
-- `src/policy_intel/agent/` — Tools (`tools.py`), OpenAI-compatible client (`llm.py`), ReAct loop (`loop.py`), and `system_prompt.txt`
+- `src/policy_intel/agent/` — Tools (`tools.py`), OpenAI-compatible client (`llm.py`), ReAct loop (`loop.py`), and `system_prompt.md`
 - `scripts/` — CLI entrypoints (`run_ingest.py`, `run_index.py`, `run_agent.py`)
 - `tests/` — Offline unit tests (`pytest`)
 
