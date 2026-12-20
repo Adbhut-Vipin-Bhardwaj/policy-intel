@@ -88,5 +88,5 @@ Using `opensearch-project/opensearch-neural-embed-v1` for embedding because it i
 ### Some search related stuff
 
 - **No stopword removal being done** because BM25 uses IDF, so we can let BM25 handle it, and give stopwords less importance.
-- **Using stemming** nad not lemmatization here because Sqlite has built in stemmer, butnot lemmatizer. So adding lemmatizer would require extra code, not worth the effort at this stage.
+- **Using stemming** and not lemmatization here because Sqlite has built in stemmer (porter unicode61), but not lemmatizer. So adding lemmatizer would require extra code, not worth the effort at this stage.
 - We can also try capping the number of chunks per doc in the search results too, to avoid one doc taking up all available retrieval slots, but not right now. This would need testing to see how it affects results.
