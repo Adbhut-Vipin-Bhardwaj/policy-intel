@@ -85,8 +85,7 @@ Use dataclass/BaseSettings when:
 Using `opensearch-project/opensearch-neural-embed-v1` for embedding because it is the best model on MTEB leaderboard which is under 1B parameter count and does not require allowing remote code execution. It is also available under apache-2.0 license.
 - We are not using insert trigger on chunks table to populate the vector search index because embedding require model execution and takes some time. We are updating the index when we insert chunks in python code.
   - `chunks` table does not store embedding blobs, and storing them there would increase disk usage because vectors would then be stored twice.
-  - Even a delete trigger would fail if the connection to the db did not have `vec0` extension loaded.
-  - If we used postgres (for example), we would be able to use triggers for this.
+  - Even a delete trigger would fail if the connection to the db did not have `vec0` extension loaded. If we used postgres (for example), we would be able to use delete trigger for this.
 
 ### Some search related stuff
 
