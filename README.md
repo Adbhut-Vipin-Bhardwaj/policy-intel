@@ -11,7 +11,7 @@ uv sync
 cp .env.example .env
 ```
 
-Set `LLM_BASE_URL`, `LLM_MODEL`, and `LLM_API_KEY` in `.env` (for example, OpenRouter by default or a local `llama.cpp` server). `.env` is gitignored.
+Set `LLM_BASE_URL`, `LLM_MODEL`, and `LLM_API_KEY` in `.env` (for example, OpenRouter by default or a local `llama.cpp` server). `.env` is gitignored. Optionally set `JUDGE_MODEL` (defaults to `google/gemma-4-31b-it`) and `SEARCH_MODE` (`hybrid` by default; also supports `bm25` or `vector`).
 
 ## Usage
 
@@ -60,6 +60,21 @@ LLM_MODEL=your-local-model
 LLM_API_KEY=
 ```
 
+### Run Evaluations
+Run retrieval benchmarks (`vector_only` vs `bm25_only` vs `hybrid_rrf`, no LLM calls) against the frozen snapshot `data/eval_snapshot.db`:
+
+```bash
+uv run python scripts/run_eval.py
+```
+
+Run the end-to-end agent eval (LLM-as-a-Judge faithfulness, correctness, refusal accuracy, citation recall, and token usage) — or `--suite both` for retrieval + agent:
+
+```bash
+uv run --env-file .env python scripts/run_eval.py --suite agent
+```
+
+See [docs/eval.md](docs/eval.md) for the snapshot workflow, authoring helpers (`scripts/export_preview.py`, `scripts/build_golden_set.py`), metrics, and baseline retrieval results.
+
 ### Run Tests
 
 ```bash
@@ -80,19 +95,20 @@ sqlite3 data/policy_intel.db "SELECT external_id, issuing_authority, published_a
 - `src/policy_intel/ingestion/` — PIB RSS/HTML fetcher (`pib.py`) and offline HTML-to-Markdown parser (`parser.py`)
 - `src/policy_intel/retrieval/` — Layout-aware chunker (`chunker.py`), embedder (`embedder.py`), and hybrid search (`search.py`)
 - `src/policy_intel/agent/` — Tools (`tools.py`), OpenAI-compatible client (`llm.py`), ReAct loop (`loop.py`), and `system_prompt.md`
-- `scripts/` — CLI entrypoints (`run_ingest.py`, `run_index.py`, `run_agent.py`)
-- `docs/` — Design notes (`chunking.md`)
+- `src/policy_intel/eval/` — Golden set (`golden_set.json`), reusable harness (`harness.py`), LLM judge (`judge.py`), and judge prompt Markdown files
+- `scripts/` — CLI entrypoints (`run_ingest.py`, `run_index.py`, `run_agent.py`, `run_eval.py`, `export_preview.py`, `build_golden_set.py`)
+- `docs/` — Design notes (`chunking.md`, `eval.md`)
 - `tests/` — Offline unit tests (`pytest`)
 
 ## Status
 
 **Done**
 - Idempotent PIB RSS ingestion, raw HTML archival, and clean Markdown parsing (UTC timestamps)
-- Layout-aware chunking and hybrid search (`FTS5` BM25 + `sqlite-vec` with RRF and metadata filters)
-- Plain-Python ReAct agent loop with citation enforcement and default SSE streaming (`--no-stream` to disable)
+- Layout-aware chunking and configurable search (`hybrid` default, `bm25`, `vector` via `SEARCH_MODE`)
+- Plain-Python ReAct agent loop with citation enforcement, `TokenUsage` tracking, and default SSE streaming (`--no-stream` to disable)
+- Hand-authored 15-sample golden eval set (`src/policy_intel/eval/golden_set.json`), retrieval benchmark (`Recall@5`, `Hit@5`, `MRR`), and end-to-end agent eval with LLM-as-a-Judge
 
 **To Do**
-- Golden eval set and end-to-end benchmark runner
 - Keep the database fresh, because RSS feed only has ~20 most recent releases, so we should we able to have some backfill method.
 - Lightweight UI (helpful for interactive querying and eval curation later)
 
