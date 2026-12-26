@@ -1,0 +1,101 @@
+# Evaluation Guide
+
+How the database snapshot was created, golden eval samples authored. And how to run benchmarks, and interpret the retrieval metrics.
+
+---
+
+## Files & Commands
+
+| File                                    | Purpose                                                                                                                                        |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data/eval_snapshot.db`                 | Frozen, gitignored SQLite snapshot so eval runs stay reproducible as live ingestion grows.                                                     |
+| `scripts/export_preview.py`             | Standalone read-only exporter turning `data/eval_snapshot.db` into browsable Markdown (`data/preview/_index.md`).                              |
+| `scripts/build_golden_set.py`           | Low-friction authoring helper (plain triple-quoted globals) that validates `EXPECTED_DOCS`, skips duplicates, and appends samples to the json. |
+| `src/policy_intel/eval/golden_set.json` | Single source of truth for hand-authored eval samples (`q001`–`q015`: 12 answerable, 3 unanswerable).                                          |
+| `src/policy_intel/eval/harness.py`      | Reusable benchmark logic (`load_and_resolve_eval_samples`, `eval_retrieval`, `format_retrieval_summary`).                                      |
+| `scripts/run_eval.py`                   | CLI entrypoint running `vector_only`, `bm25_only`, and `hybrid_rrf` against the same snapshot and golden set.                                  |
+
+### Quick workflow
+
+```bash
+# 1. Freeze a WAL-safe snapshot (never commit anything inside data/)
+sqlite3 data/policy_intel.db "VACUUM INTO 'data/eval_snapshot.db';"
+
+# 2. Export rendered Markdown previews for manual browsing (using _index.md)
+uv run python scripts/export_preview.py
+
+# 3. After editing the globals in scripts/build_golden_set.py, append the new sample
+uv run python scripts/build_golden_set.py
+
+# 4. Run retrieval benchmarks
+uv run python scripts/run_eval.py
+```
+
+Optional flags on `scripts/run_eval.py`: `--db`, `--golden`, `--top-k`.
+
+---
+
+## Golden Set Schema
+
+Every expected document is referenced using the DB's natural unique key (`UNIQUE(source, external_id)`) instead of SQLite's auto-increment `document_id`, so `golden_set.json` stays portable across DB rebuilds:
+
+```json
+{
+  "id": "q001",
+  "question": "The DPDP act is what?",
+  "answerable": true,
+  "expected_docs": [
+    { "source": "pib", "external_id": "2354304" }
+  ],
+  "expected_answer_hint": "...",
+  "notes": ""
+}
+```
+
+- Unanswerable / refusal samples set `"answerable": false` and `"expected_docs": []`.
+- At eval time, `harness.py` resolves each `(source, external_id)` against the target DB and prints a loud warning if any expected doc is missing (instead of silently scoring it as a retrieval miss).
+- **Avoid anchoring bias:** questions are written by hand from the raw preview docs, never from agent outputs.
+
+---
+
+## Retrieval Metrics Explained
+
+Retrieval evaluation runs on the answerable samples with `expected_doc_ids`. Before scoring, results are **deduped by `document_id` in first-seen rank order** so multiple chunks from the same release don't crowd out rank calculations.
+
+### `Recall@k`
+Fraction of expected documents found in the top `k` unique documents:
+
+$$\text{Recall@k} = \frac{|\text{expected} \cap \text{retrieved}_{1..k}|}{|\text{expected}|}$$
+
+- Single-doc sample: `1.0` if found, `0.0` if missed.
+- Two-doc sample: `0.0`, `0.5`, or `1.0`.
+
+### `Hit@k`
+Binary per sample: `1.0` if **at least one** expected document appears in the top `k`, else `0.0`.
+
+- On a **single** sample, `Hit@k` adds nothing beyond `Recall@k > 0`.
+- When **averaged across samples**, `Hit@k` separates *partial hits* from *complete strike-outs* (`0` relevant docs found):
+
+| Sample                   | Expected docs | Retriever A |  A Recall  |   A Hit    | Retriever B |  B Recall  |   B Hit    |
+| ------------------------ | :-----------: | :---------: | :--------: | :--------: | :---------: | :--------: | :--------: |
+| `q001` (DPDP)            |       1       |     1/1     |   `1.0`    |    `1`     |   **0/1**   |   `0.0`    |  **`0`**   |
+| `q002` (NSM)             |       1       |     1/1     |   `1.0`    |    `1`     |     1/1     |   `1.0`    |    `1`     |
+| `q010` (Surat + Banaras) |       2       |     1/2     |   `0.5`    |    `1`     |     2/2     |   `1.0`    |    `1`     |
+| `q012` (CIL + ECL)       |       2       |     1/2     |   `0.5`    |    `1`     |     2/2     |   `1.0`    |    `1`     |
+| **Average**              |       —       |      —      | **`0.75`** | **`1.00`** |      —      | **`0.75`** | **`0.75`** |
+
+Both retrievers average `Recall@5 = 0.75`, but **A** never strikes out while **B** completely misses `q001`.
+
+### `MRR` (Mean Reciprocal Rank)
+Rewards pushing the **first** relevant document to the top of the list:
+
+$$\text{RR} = \begin{cases} \frac{1}{\text{rank of first expected doc}} & \text{if found in top } k \\ 0 & \text{otherwise} \end{cases}$$
+
+- Rank 1 → `1.00`, Rank 2 → `0.50`, Rank 3 → `0.33`, Rank 4 → `0.25`, Rank 5 → `0.20`, Missing → `0.00`.
+- `Recall@k` and `Hit@k` treat rank #1 and rank #5 identically; `MRR` captures ranking quality.
+
+### Why Not `Precision@k`?
+Most eval samples have only **1** expected document. With fixed `top_k = 5`, even a perfect retriever placing that document at rank #1 scores `Precision@5 = 1/5 = 0.20`, making it noisy and misleading for RAG.
+
+### `Avg ms`
+Average query latency in milliseconds per sample. `scripts/run_eval.py` calls `embed_query("warmup")` once before timing so cold-start model loading does not skew the first strategy.

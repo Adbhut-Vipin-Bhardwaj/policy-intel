@@ -480,3 +480,23 @@ def get_document_by_id(
         (document_id,),
     ).fetchone()
     return dict(row) if row is not None else None
+
+
+def get_corpus_stats(conn: sqlite3.Connection) -> dict[str, Any]:
+    """Return document count and UTC published_at date bounds for eval reporting."""
+    row = conn.execute(
+        """
+        SELECT
+            COUNT(*) AS doc_count,
+            MIN(published_at) AS min_published_at,
+            MAX(published_at) AS max_published_at
+        FROM documents
+        """
+    ).fetchone()
+    return dict(row)
+
+
+def get_document_id_map(conn: sqlite3.Connection) -> dict[tuple[str, str], int]:
+    """Map portable (source, external_id) keys to local document row IDs."""
+    rows = conn.execute("SELECT id, source, external_id FROM documents").fetchall()
+    return {(str(r["source"]), str(r["external_id"])): int(r["id"]) for r in rows}
