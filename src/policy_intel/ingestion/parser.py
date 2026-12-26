@@ -2,6 +2,7 @@
 
 from datetime import datetime, timezone
 import re
+from urllib.parse import parse_qs, urlparse
 from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
@@ -113,4 +114,37 @@ def parse_release_html(html: str, url: str) -> dict[str, str | None]:
         "url": url,
         "parsed_content": parsed_content,
     }
+
+
+def extract_archive_form_state(html: str) -> dict[str, str]:
+    """Extract all hidden ASP.NET form inputs (e.g. __VIEWSTATE, __EVENTVALIDATION)."""
+    soup = BeautifulSoup(html, "html.parser")
+    fields: dict[str, str] = {}
+    for inp in soup.select('input[type="hidden"][name]'):
+        name = inp.get("name")
+        if name:
+            fields[str(name)] = str(inp.get("value") or "")
+    return fields
+
+
+def parse_archive_listing_html(html: str) -> list[tuple[str, str]]:
+    """Extract deduplicated (prid, title) pairs from a PIB allRel.aspx listing page."""
+    soup = BeautifulSoup(html, "html.parser")
+    seen: set[str] = set()
+    items: list[tuple[str, str]] = []
+
+    for anchor in soup.select('a[href*="PRID="]'):
+        href = (anchor.get("href") or "").strip()
+        query = parse_qs(urlparse(href).query)
+        prid = next(
+            (vals[0].strip() for k, vals in query.items() if k.lower() == "prid" and vals),
+            None,
+        )
+        if not prid or prid in seen:
+            continue
+        seen.add(prid)
+        title = anchor.get_text(" ", strip=True)
+        items.append((prid, title))
+
+    return items
 

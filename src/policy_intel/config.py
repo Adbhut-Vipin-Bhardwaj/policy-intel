@@ -12,9 +12,14 @@ PIB_MOD_ID = "6"  # Press Releases module
 PIB_LANG = "1"  # 1 = English, 2 = Hindi
 PIB_REGID = "3"  # National Region
 PIB_REG = "48"  # National Region
+PIB_BASE_URL = "https://www.pib.gov.in"
 PIB_RSS_URL = (
-    f"https://www.pib.gov.in/RssMain.aspx"
+    f"{PIB_BASE_URL}/RssMain.aspx"
     f"?ModId={PIB_MOD_ID}&Lang={PIB_LANG}&Regid={PIB_REGID}&reg={PIB_REG}"
+)
+PIB_ARCHIVE_URL = f"{PIB_BASE_URL}/allRel.aspx?reg={PIB_REG}&lang={PIB_LANG}"
+PIB_RELEASE_URL_TEMPLATE = (
+    "https://pib.gov.in/PressReleaseIframePage.aspx?PRID={prid}&Lang={lang}"
 )
 REQUEST_TIMEOUT_SECONDS = 20.0
 MAX_RETRIES = 2
