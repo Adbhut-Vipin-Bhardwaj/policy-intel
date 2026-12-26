@@ -313,10 +313,22 @@ def eval_agent(
         "refusal_counts": (refusal_ok, refusal_count),
         "judge_errors": judge_errors,
         "agent_usage": agent_usage,
+        "avg_agent_usage": _avg_usage(agent_usage, total),
         "judge_usage": judge_usage,
+        "avg_judge_usage": _avg_usage(judge_usage, total),
         "avg_steps": sum(r["steps"] for r in per_sample) / total if total else 0.0,
         "avg_latency_ms": sum(r["latency_ms"] for r in per_sample) / total if total else 0.0,
         "per_sample": per_sample,
+    }
+
+
+def _avg_usage(usage: TokenUsage, num_samples: int) -> dict[str, float] | None:
+    if num_samples <= 0:
+        return None
+    return {
+        "prompt_tokens": usage.prompt_tokens / num_samples,
+        "completion_tokens": usage.completion_tokens / num_samples,
+        "total_tokens": usage.total_tokens / num_samples,
     }
 
 
@@ -326,13 +338,13 @@ def _fmt_ratio(rate: float | None, counts: tuple[int, int]) -> str:
     return f"{rate:.3f} ({counts[0]}/{counts[1]})"
 
 
-def _fmt_usage(usage: TokenUsage, num_samples: int) -> str:
-    if num_samples <= 0:
+def _fmt_usage(usage: TokenUsage, avg_usage: dict[str, float] | None) -> str:
+    if avg_usage is None:
         return "n/a"
     return (
-        f"avg (prompt={usage.prompt_tokens / num_samples:.1f}, "
-        f"completion={usage.completion_tokens / num_samples:.1f}, "
-        f"total={usage.total_tokens / num_samples:.1f}) | "
+        f"avg (prompt={avg_usage['prompt_tokens']:.1f}, "
+        f"completion={avg_usage['completion_tokens']:.1f}, "
+        f"total={avg_usage['total_tokens']:.1f}) | "
         f"sum (prompt={usage.prompt_tokens}, "
         f"completion={usage.completion_tokens}, "
         f"total={usage.total_tokens})"
@@ -369,8 +381,8 @@ def format_agent_summary(
             f"  Refusal Acc.    : {_fmt_ratio(result['refusal_accuracy'], result['refusal_counts'])}",
             f"  Avg Steps       : {result['avg_steps']:.2f}",
             f"  Avg Latency (ms): {result['avg_latency_ms']:.1f}",
-            f"  Agent Tokens    : {_fmt_usage(result['agent_usage'], result['num_samples'])}",
-            f"  Judge Tokens    : {_fmt_usage(result['judge_usage'], result['num_samples'])}",
+            f"  Agent Tokens    : {_fmt_usage(result['agent_usage'], result['avg_agent_usage'])}",
+            f"  Judge Tokens    : {_fmt_usage(result['judge_usage'], result['avg_judge_usage'])}",
         ]
     )
 
