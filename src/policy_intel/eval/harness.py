@@ -318,6 +318,7 @@ def eval_agent(
         "avg_judge_usage": _avg_usage(judge_usage, total),
         "avg_steps": sum(r["steps"] for r in per_sample) / total if total else 0.0,
         "avg_latency_ms": sum(r["latency_ms"] for r in per_sample) / total if total else 0.0,
+        "issues": _collect_issues(per_sample),
         "per_sample": per_sample,
     }
 
@@ -330,6 +331,27 @@ def _avg_usage(usage: TokenUsage, num_samples: int) -> dict[str, float] | None:
         "completion_tokens": usage.completion_tokens / num_samples,
         "total_tokens": usage.total_tokens / num_samples,
     }
+
+
+def _collect_issues(per_sample: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return compact summaries of any failed, errored, or under-cited samples."""
+    return [
+        {
+            "id": r["id"],
+            "answerable": r["answerable"],
+            "citation_recall": r["citation_recall"],
+            "faithful": r["faithful"],
+            "correct": r["correct"],
+            "refused": r["refused"],
+            "judge_error": r["judge_error"],
+            "reason": r["reason"],
+        }
+        for r in per_sample
+        if r["judge_error"] is not None
+        or (r["answerable"] and (r["faithful"] is False or r["correct"] is False))
+        or (not r["answerable"] and r["refused"] is False)
+        or (r["citation_recall"] is not None and r["citation_recall"] < 1.0)
+    ]
 
 
 def _fmt_ratio(rate: float | None, counts: tuple[int, int]) -> str:
@@ -386,14 +408,7 @@ def format_agent_summary(
         ]
     )
 
-    issues = [
-        r
-        for r in result["per_sample"]
-        if r["judge_error"] is not None
-        or (r["answerable"] and (r["faithful"] is False or r["correct"] is False))
-        or (not r["answerable"] and r["refused"] is False)
-        or (r["citation_recall"] is not None and r["citation_recall"] < 1.0)
-    ]
+    issues = result["issues"]
     if issues:
         lines.append("")
         lines.append("Issues:")
