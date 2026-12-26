@@ -61,7 +61,7 @@ LLM_API_KEY=
 ```
 
 ### Run Evaluations
-Run retrieval benchmarks (`vector_only` vs `bm25_only` vs `hybrid_rrf`, no LLM calls) against the frozen snapshot `data/eval_snapshot.db`:
+Run retrieval benchmarks (`vector_only` vs `bm25_only` vs `hybrid_rrf`, no LLM calls) against the local frozen snapshot `data/eval_snapshot.db`:
 
 ```bash
 uv run python scripts/run_eval.py
@@ -73,7 +73,7 @@ Run the end-to-end agent eval (LLM-as-a-Judge faithfulness, correctness, refusal
 uv run --env-file .env python scripts/run_eval.py --suite agent
 ```
 
-See [docs/eval.md](docs/eval.md) for the snapshot workflow, authoring helpers (`scripts/export_preview.py`, `scripts/build_golden_set.py`), metrics, and baseline retrieval results.
+See [docs/eval.md](docs/eval.md) for the snapshot workflow, authoring helpers (`scripts/export_preview.py`, `scripts/build_golden_set.py`), metrics, and baseline retrieval + agent eval results and findings. Each run also writes local, gitignored traces under `data/eval_runs/`.
 
 ### Run Tests
 
@@ -109,6 +109,7 @@ sqlite3 data/policy_intel.db "SELECT external_id, issuing_authority, published_a
 - Hand-authored 15-sample golden eval set (`src/policy_intel/eval/golden_set.json`), retrieval benchmark (`Recall@5`, `Hit@5`, `MRR`), and end-to-end agent eval with LLM-as-a-Judge
 
 **To Do**
+- Fix baseline eval findings (see [docs/eval.md](docs/eval.md)): calculator tool (`q004`), pass current date into agent prompt (`q007`), and grouped citation parsing (`q009`)
 - Keep the database fresh, because RSS feed only has ~20 most recent releases, so we should we able to have some backfill method.
 - Lightweight UI (helpful for interactive querying and eval curation later)
 

@@ -115,3 +115,26 @@ hybrid_rrf           |      12 |    1.000 |  1.000 |  0.917 |    235.8
 ```
 
 **Why keep `hybrid` as the default?** Even though `bm25_only` scored slightly higher on MRR (`0.958` vs `0.917`) and was much faster (`1.6 ms` vs `235.8 ms`), this eval was run on a small set of queries where many questions had exact acronyms and keywords - which does not mean it will hold true for real-world usage. `SEARCH_MODE` stays configurable (`bm25`, `vector`, `hybrid`) so we can easily switch or re-benchmark as the eval set grows.
+
+---
+
+## Baseline Agent Eval Results (`2026-12-26`)
+
+Local run (gitignored): `data/eval_runs/20261226T151357Z_both/` (`react_agent (hybrid)`, agent: `google/gemma-4-26b-a4b-it`, judge: `google/gemma-4-31b-it`).
+
+| Metric                   | Value                                                |
+| ------------------------ | ---------------------------------------------------- |
+| Citation Recall          | `0.833`                                              |
+| Faithfulness             | `1.000 (12/12)`                                      |
+| Correctness              | `0.833 (10/12)`                                      |
+| Refusal Accuracy         | `1.000 (3/3)`                                        |
+| Judge Errors             | `0`                                                  |
+| Avg Steps                | `2.00`                                               |
+| Avg Latency              | `5196.3 ms`                                          |
+| Agent Tokens (avg / sum) | `3486.0` / `52290` (`prompt=49604, completion=2686`) |
+| Judge Tokens (avg / sum) | `2462.5` / `36938` (`prompt=36240, completion=698`)  |
+
+### Findings (no code changes yet)
+- **`q004` (NBA total):** Agent pulled the right document and all three figures, then failed the mental addition (`3,49,24,485` instead of `3,79,23,585`). We need a calculator tool.
+- **`q007` (MoD on 23 Dec):** Agent searched `date_from: "2023-12-23", date_to: "2023-12-23"` (wrong year!) because `system_prompt.md` has no current date. It properly retried without `issuing_authority`, so the root cause is missing temporal context (`today's date`) rather than search itself.
+- **`q009` (Egypt Defence Minister):** Judge scored `faithful=True, correct=True`, but `citation_recall=0.0` because the agent formatted multiple citations as `[DOC:63, DOC:38]` instead of separate `[DOC:63] [DOC:38]` tags.
