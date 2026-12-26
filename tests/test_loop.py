@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+from policy_intel.agent.llm import LLMResponse, TokenUsage
 from policy_intel.agent.loop import run_agent
 from policy_intel.agent.tools import dispatch_tool
 from policy_intel.config import EMBEDDING_DIM
@@ -53,24 +54,30 @@ def test_run_agent_executes_tool_call_and_returns_cited_answer(tmp_path: Path) -
         doc_id = _seed_doc(conn)
         replies = iter(
             [
-                {
-                    "role": "assistant",
-                    "content": None,
-                    "tool_calls": [
-                        {
-                            "id": "call_1",
-                            "type": "function",
-                            "function": {
-                                "name": "search_releases",
-                                "arguments": json.dumps({"query": "semiconductor fabs"}),
-                            },
-                        }
-                    ],
-                },
-                {
-                    "role": "assistant",
-                    "content": f"Rs 1000 Cr was approved for fabs [DOC:{doc_id}].",
-                },
+                LLMResponse(
+                    message={
+                        "role": "assistant",
+                        "content": None,
+                        "tool_calls": [
+                            {
+                                "id": "call_1",
+                                "type": "function",
+                                "function": {
+                                    "name": "search_releases",
+                                    "arguments": json.dumps({"query": "semiconductor fabs"}),
+                                },
+                            }
+                        ],
+                    },
+                    usage=TokenUsage(prompt_tokens=10, completion_tokens=5, total_tokens=15),
+                ),
+                LLMResponse(
+                    message={
+                        "role": "assistant",
+                        "content": f"Rs 1000 Cr was approved for fabs [DOC:{doc_id}].",
+                    },
+                    usage=TokenUsage(prompt_tokens=20, completion_tokens=10, total_tokens=30),
+                ),
             ]
         )
 
@@ -82,6 +89,7 @@ def test_run_agent_executes_tool_call_and_returns_cited_answer(tmp_path: Path) -
         )
 
     assert result["steps"] == 2
+    assert result["usage"] == TokenUsage(prompt_tokens=30, completion_tokens=15, total_tokens=45)
     assert f"[DOC:{doc_id}]" in result["answer"]
     assert len(result["tool_calls"]) == 1
     assert result["tool_calls"][0]["name"] == "search_releases"
@@ -91,18 +99,24 @@ def test_run_agent_executes_tool_call_and_returns_cited_answer(tmp_path: Path) -
 def test_run_agent_recovers_from_bad_json_arguments() -> None:
     replies = iter(
         [
-            {
-                "role": "assistant",
-                "content": None,
-                "tool_calls": [
-                    {
-                        "id": "call_bad",
-                        "type": "function",
-                        "function": {"name": "search_releases", "arguments": "{bad json"},
-                    }
-                ],
-            },
-            {"role": "assistant", "content": "Not found in ingested releases"},
+            LLMResponse(
+                message={
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [
+                        {
+                            "id": "call_bad",
+                            "type": "function",
+                            "function": {"name": "search_releases", "arguments": "{bad json"},
+                        }
+                    ],
+                },
+                usage=TokenUsage(),
+            ),
+            LLMResponse(
+                message={"role": "assistant", "content": "Not found in ingested releases"},
+                usage=TokenUsage(),
+            ),
         ]
     )
 
@@ -122,18 +136,24 @@ def test_run_agent_omits_tools_on_final_step_and_synthesizes() -> None:
     def fake_chat(messages, tools):
         seen_tools.append(tools)
         if tools is not None:
-            return {
-                "role": "assistant",
-                "content": None,
-                "tool_calls": [
-                    {
-                        "id": "loop",
-                        "type": "function",
-                        "function": {"name": "get_full_release", "arguments": {"document_id": "nope"}},
-                    }
-                ],
-            }
-        return {"role": "assistant", "content": "Not found in ingested releases"}
+            return LLMResponse(
+                message={
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [
+                        {
+                            "id": "loop",
+                            "type": "function",
+                            "function": {"name": "get_full_release", "arguments": {"document_id": "nope"}},
+                        }
+                    ],
+                },
+                usage=TokenUsage(),
+            )
+        return LLMResponse(
+            message={"role": "assistant", "content": "Not found in ingested releases"},
+            usage=TokenUsage(),
+        )
 
     result = run_agent("stuck", max_steps=2, chat_fn=fake_chat)
 

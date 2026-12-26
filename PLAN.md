@@ -90,10 +90,10 @@
 - [x] **4.1 Golden Eval Set (`src/policy_intel/eval/golden_set.json`)**
   - 15 real hand-authored questions covering: ministry/date-specific queries, exact acronyms, table numbers, cross-doc comparisons, and 3 unanswerable questions (to test refusal).
 
-- [ ] **4.2 Benchmark Runner (`src/policy_intel/eval/run_eval.py`)**
-  - Measure **Retrieval Recall@5** (Naive Vector vs. Hybrid + Metadata Filtering).
-  - Measure **Citation Faithfulness** (LLM-as-a-Judge checking if every claim is supported by retrieved text) and **Latency**.
-  - Output a clean Markdown comparison table for `README.md`.
+- [x] **4.2 Benchmark Runner (`src/policy_intel/eval/harness.py` + `scripts/run_eval.py`)**
+  - Measure **Retrieval Recall@5** (Naive Vector vs. Hybrid RRF) using a pluggable `retrieve_fn` interface.
+  - Measure **Citation Faithfulness** (LLM-as-a-Judge checking if every claim is supported by retrieved text), **Refusal Accuracy**, and **Latency**.
+  - Print corpus stats (`doc_count`, date range, missing expected docs), a retrieval comparison table, and the agent eval summary to stdout.
 
 ---
 

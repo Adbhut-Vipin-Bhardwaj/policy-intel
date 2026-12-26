@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from dataclasses import dataclass
 import json
 import logging
 import time
@@ -22,6 +23,40 @@ from policy_intel.config import (
 logger = logging.getLogger(__name__)
 
 
+@dataclass(frozen=True)
+class TokenUsage:
+    """Token counts reported by an OpenAI-compatible chat completion response."""
+
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    total_tokens: int = 0
+
+    def __add__(self, other: TokenUsage) -> TokenUsage:
+        return TokenUsage(
+            prompt_tokens=self.prompt_tokens + other.prompt_tokens,
+            completion_tokens=self.completion_tokens + other.completion_tokens,
+            total_tokens=self.total_tokens + other.total_tokens,
+        )
+
+
+@dataclass(frozen=True)
+class LLMResponse:
+    """Assistant message paired with token usage metadata."""
+
+    message: dict[str, Any]
+    usage: TokenUsage
+
+
+def _parse_usage(raw_usage: Any) -> TokenUsage:
+    if not isinstance(raw_usage, dict):
+        return TokenUsage()
+    return TokenUsage(
+        prompt_tokens=int(raw_usage.get("prompt_tokens") or 0),
+        completion_tokens=int(raw_usage.get("completion_tokens") or 0),
+        total_tokens=int(raw_usage.get("total_tokens") or 0),
+    )
+
+
 def chat_completion(
     messages: list[dict[str, Any]],
     *,
@@ -32,7 +67,7 @@ def chat_completion(
     timeout: float = LLM_TIMEOUT_SECONDS,
     max_retries: int = MAX_RETRIES,
     base_delay: float = RETRY_BASE_DELAY_SECONDS,
-) -> dict[str, Any]:
+) -> LLMResponse:
     """Send a chat completion request with exponential backoff on 429, 5xx, and transport errors."""
     url = f"{base_url.rstrip('/')}/chat/completions"
 
@@ -74,7 +109,10 @@ def chat_completion(
             choices = data.get("choices") or []
             if not choices or "message" not in choices[0]:
                 raise RuntimeError(f"Unexpected LLM response shape: {data!r}")
-            return choices[0]["message"]
+            return LLMResponse(
+                message=choices[0]["message"],
+                usage=_parse_usage(data.get("usage")),
+            )
         except httpx.TransportError as exc:
             if attempt == max_retries:
                 raise

@@ -9,7 +9,7 @@ from pathlib import Path
 import sqlite3
 from typing import Any
 
-from policy_intel.agent.llm import chat_completion, chat_completion_stream
+from policy_intel.agent.llm import LLMResponse, TokenUsage, chat_completion, chat_completion_stream
 from policy_intel.agent.tools import TOOL_SCHEMAS, dispatch_tool
 from policy_intel.config import AGENT_MAX_STEPS, DB_PATH
 from policy_intel.retrieval.embedder import embed_query
@@ -39,17 +39,18 @@ def run_agent(
     question: str,
     *,
     max_steps: int = AGENT_MAX_STEPS,
-    chat_fn: Callable[..., dict[str, Any]] = chat_completion,
+    chat_fn: Callable[..., LLMResponse] = chat_completion,
     conn: sqlite3.Connection | None = None,
     db_path: Path = DB_PATH,
     embed_fn: Callable[[str], list[float]] = embed_query,
 ) -> dict[str, Any]:
-    """Run a bounded ReAct tool-calling loop and return answer + trace metadata."""
+    """Run a bounded ReAct tool-calling loop and return answer, trace, and token usage."""
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": question},
     ]
     trace: list[dict[str, Any]] = []
+    total_usage = TokenUsage()
 
     for step in range(1, max_steps + 1):
         is_final_step = step == max_steps
@@ -64,7 +65,9 @@ def run_agent(
                     ),
                 }
             )
-        assistant_msg = chat_fn(messages, tools=None if is_final_step else TOOL_SCHEMAS)
+        llm_response = chat_fn(messages, tools=None if is_final_step else TOOL_SCHEMAS)
+        total_usage = total_usage + llm_response.usage
+        assistant_msg = llm_response.message
         messages.append(assistant_msg)
 
         tool_calls = assistant_msg.get("tool_calls") or []
@@ -73,6 +76,7 @@ def run_agent(
                 "answer": (assistant_msg.get("content") or "").strip(),
                 "steps": step,
                 "tool_calls": trace,
+                "usage": total_usage,
             }
 
         for call in tool_calls:
@@ -107,6 +111,7 @@ def run_agent(
         "answer": "Not found in ingested releases (reached max reasoning steps).",
         "steps": max_steps,
         "tool_calls": trace,
+        "usage": total_usage,
     }
 
 

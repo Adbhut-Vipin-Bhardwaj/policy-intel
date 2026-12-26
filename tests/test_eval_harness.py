@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from policy_intel.agent.llm import LLMResponse, TokenUsage
 from policy_intel.eval.harness import (
     eval_agent,
     eval_retrieval,
@@ -81,7 +82,10 @@ def test_extract_cited_doc_ids_and_context_skips_errors() -> None:
 
 def test_judge_answer_handles_fences_and_malformed_outputs() -> None:
     def fenced_ok(messages, tools=None, model=""):
-        return {"content": '```json\n{"faithful": true, "correct": false, "reason": "missed year"}\n```'}
+        return LLMResponse(
+            message={"content": '```json\n{"faithful": true, "correct": false, "reason": "missed year"}\n```'},
+            usage=TokenUsage(prompt_tokens=10, completion_tokens=5, total_tokens=15),
+        )
 
     verdict = judge_answer(
         question="q",
@@ -91,10 +95,19 @@ def test_judge_answer_handles_fences_and_malformed_outputs() -> None:
         answerable=True,
         chat_fn=fenced_ok,
     )
-    assert verdict == {"faithful": True, "correct": False, "reason": "missed year", "error": None}
+    assert verdict == {
+        "faithful": True,
+        "correct": False,
+        "reason": "missed year",
+        "error": None,
+        "usage": TokenUsage(prompt_tokens=10, completion_tokens=5, total_tokens=15),
+    }
 
     def string_bool(messages, tools=None, model=""):
-        return {"content": '{"refused": "false", "reason": "bad type"}'}
+        return LLMResponse(
+            message={"content": '{"refused": "false", "reason": "bad type"}'},
+            usage=TokenUsage(),
+        )
 
     bad = judge_answer(
         question="q",
@@ -117,14 +130,30 @@ def test_eval_agent_excludes_judge_errors_from_denominators() -> None:
 
     def fake_agent(question: str) -> dict:
         if question == "a1":
-            return {"answer": "See [DOC:1].", "steps": 2, "tool_calls": []}
+            return {
+                "answer": "See [DOC:1].",
+                "steps": 2,
+                "tool_calls": [],
+                "usage": TokenUsage(prompt_tokens=10, completion_tokens=4, total_tokens=14),
+            }
         if question == "a2":
-            return {"answer": "See [DOC:3].", "steps": 1, "tool_calls": []}
+            return {
+                "answer": "See [DOC:3].",
+                "steps": 1,
+                "tool_calls": [],
+                "usage": TokenUsage(prompt_tokens=5, completion_tokens=2, total_tokens=7),
+            }
         return {"answer": "Not found.", "steps": 1, "tool_calls": []}
 
     def fake_judge(*, question, answer, context, expected_answer_hint, answerable) -> dict:
         if question == "a1":
-            return {"faithful": True, "correct": True, "reason": "ok", "error": None}
+            return {
+                "faithful": True,
+                "correct": True,
+                "reason": "ok",
+                "error": None,
+                "usage": TokenUsage(prompt_tokens=8, completion_tokens=3, total_tokens=11),
+            }
         if question == "a2":
             return {"faithful": None, "correct": None, "reason": "boom", "error": "boom"}
         return {"refused": True, "reason": "clean refusal", "error": None}
@@ -135,4 +164,6 @@ def test_eval_agent_excludes_judge_errors_from_denominators() -> None:
     assert res["faithfulness_counts"] == (1, 1)  # q002 excluded, not counted as failure
     assert res["refusal_accuracy"] == 1.0
     assert res["judge_errors"] == 1
+    assert res["agent_usage"] == TokenUsage(prompt_tokens=15, completion_tokens=6, total_tokens=21)
+    assert res["judge_usage"] == TokenUsage(prompt_tokens=8, completion_tokens=3, total_tokens=11)
 

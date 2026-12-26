@@ -9,6 +9,7 @@ import re
 import time
 from typing import Any
 
+from policy_intel.agent.llm import TokenUsage
 from policy_intel.config import DEFAULT_TOP_K
 
 DEFAULT_GOLDEN_PATH = Path("src/policy_intel/eval/golden_set.json")
@@ -198,6 +199,8 @@ def eval_agent(
 ) -> dict[str, Any]:
     """Run end-to-end agent eval with citation recall, faithfulness, correctness, and refusal checks."""
     per_sample: list[dict[str, Any]] = []
+    agent_usage = TokenUsage()
+    judge_usage = TokenUsage()
 
     for eval_sample in eval_samples:
         question = eval_sample["question"]
@@ -211,6 +214,8 @@ def eval_agent(
         answer = str(agent_out.get("answer") or "")
         steps = int(agent_out.get("steps") or 0)
         tool_calls = agent_out.get("tool_calls") or []
+        if isinstance(agent_out.get("usage"), TokenUsage):
+            agent_usage = agent_usage + agent_out["usage"]
 
         cited_ids = extract_cited_doc_ids(answer)
         context = extract_retrieved_context(tool_calls)
@@ -226,6 +231,8 @@ def eval_agent(
             expected_answer_hint=str(eval_sample.get("expected_answer_hint") or ""),
             answerable=answerable,
         )
+        if isinstance(verdict.get("usage"), TokenUsage):
+            judge_usage = judge_usage + verdict["usage"]
 
         per_sample.append(
             {
@@ -275,6 +282,8 @@ def eval_agent(
         "refusal_accuracy": refusal_rate,
         "refusal_counts": (refusal_ok, refusal_count),
         "judge_errors": judge_errors,
+        "agent_usage": agent_usage,
+        "judge_usage": judge_usage,
         "avg_steps": sum(r["steps"] for r in per_sample) / total if total else 0.0,
         "avg_latency_ms": sum(r["latency_ms"] for r in per_sample) / total if total else 0.0,
         "per_sample": per_sample,
@@ -285,6 +294,19 @@ def _fmt_ratio(rate: float | None, counts: tuple[int, int]) -> str:
     if rate is None:
         return "n/a"
     return f"{rate:.3f} ({counts[0]}/{counts[1]})"
+
+
+def _fmt_usage(usage: TokenUsage, num_samples: int) -> str:
+    if num_samples <= 0:
+        return "n/a"
+    return (
+        f"avg (prompt={usage.prompt_tokens / num_samples:.1f}, "
+        f"completion={usage.completion_tokens / num_samples:.1f}, "
+        f"total={usage.total_tokens / num_samples:.1f}) | "
+        f"sum (prompt={usage.prompt_tokens}, "
+        f"completion={usage.completion_tokens}, "
+        f"total={usage.total_tokens})"
+    )
 
 
 def format_agent_summary(
@@ -317,6 +339,8 @@ def format_agent_summary(
             f"  Refusal Acc.    : {_fmt_ratio(result['refusal_accuracy'], result['refusal_counts'])}",
             f"  Avg Steps       : {result['avg_steps']:.2f}",
             f"  Avg Latency (ms): {result['avg_latency_ms']:.1f}",
+            f"  Agent Tokens    : {_fmt_usage(result['agent_usage'], result['num_samples'])}",
+            f"  Judge Tokens    : {_fmt_usage(result['judge_usage'], result['num_samples'])}",
         ]
     )
 

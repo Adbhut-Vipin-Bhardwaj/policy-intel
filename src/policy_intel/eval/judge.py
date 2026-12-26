@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 from typing import Any
 
-from policy_intel.agent.llm import chat_completion
+from policy_intel.agent.llm import LLMResponse, TokenUsage, chat_completion
 from policy_intel.config import JUDGE_MODEL
 
 _FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.DOTALL | re.IGNORECASE)
@@ -40,7 +40,7 @@ def judge_answer(
     context: str,
     expected_answer_hint: str,
     answerable: bool,
-    chat_fn: Callable[..., dict[str, Any]] = chat_completion,
+    chat_fn: Callable[..., LLMResponse] = chat_completion,
     model: str = JUDGE_MODEL,
 ) -> dict[str, Any]:
     """Score a single agent response using an LLM judge; never crashes on malformed JSON."""
@@ -66,9 +66,11 @@ def judge_answer(
         {"role": "user", "content": user_content},
     ]
 
+    usage = TokenUsage()
     try:
-        response = chat_fn(messages, tools=None, model=model)
-        parsed = _parse_json_object(response.get("content") or "")
+        llm_response = chat_fn(messages, tools=None, model=model)
+        usage = llm_response.usage
+        parsed = _parse_json_object(llm_response.message.get("content") or "")
         if answerable:
             faithful = parsed.get("faithful")
             correct = parsed.get("correct")
@@ -79,6 +81,7 @@ def judge_answer(
                 "correct": correct,
                 "reason": str(parsed.get("reason") or "").strip(),
                 "error": None,
+                "usage": usage,
             }
 
         refused = parsed.get("refused")
@@ -88,6 +91,7 @@ def judge_answer(
             "refused": refused,
             "reason": str(parsed.get("reason") or "").strip(),
             "error": None,
+            "usage": usage,
         }
     except (json.JSONDecodeError, ValueError, RuntimeError) as exc:
         if answerable:
@@ -96,10 +100,12 @@ def judge_answer(
                 "correct": None,
                 "reason": f"Judge parse/call error: {exc}",
                 "error": str(exc),
+                "usage": usage,
             }
         return {
             "refused": None,
             "reason": f"Judge parse/call error: {exc}",
             "error": str(exc),
+            "usage": usage,
         }
 
