@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import asdict, is_dataclass
 import json
+import logging
 from pathlib import Path
 import re
 import tempfile
@@ -17,6 +18,7 @@ from policy_intel.config import DEFAULT_TOP_K
 DEFAULT_GOLDEN_PATH = Path("src/policy_intel/eval/golden_set.json")
 DEFAULT_EVAL_DB = Path("data/eval_snapshot.db")
 
+logger = logging.getLogger(__name__)
 _DOC_CITATION_RE = re.compile(r"\[DOC:(\d+)\]")
 
 RetrieveFn = Callable[[str, int], list[dict[str, Any]]]
@@ -205,11 +207,13 @@ def eval_agent(
     agent_usage = TokenUsage()
     judge_usage = TokenUsage()
 
-    for eval_sample in eval_samples:
+    total_samples = len(eval_samples)
+    for idx, eval_sample in enumerate(eval_samples, start=1):
         question = eval_sample["question"]
         answerable = bool(eval_sample.get("answerable"))
         expected_ids = set(eval_sample.get("expected_doc_ids") or [])
 
+        logger.info("[%d/%d] %s starting...", idx, total_samples, eval_sample["id"])
         t0 = time.perf_counter()
         agent_out = agent_fn(question)
         latency_ms = (time.perf_counter() - t0) * 1000.0
@@ -266,6 +270,15 @@ def eval_agent(
                 "agent_usage": sample_agent_usage,
                 "judge_usage": sample_judge_usage,
             }
+        )
+        logger.info(
+            "[%d/%d] %s done (steps=%d, %.1fs, judge_error=%s)",
+            idx,
+            total_samples,
+            eval_sample["id"],
+            steps,
+            latency_ms / 1000.0,
+            verdict.get("error") is not None,
         )
 
     answerable_samples = [r for r in per_sample if r["answerable"]]

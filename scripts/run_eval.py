@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -49,6 +50,12 @@ def main() -> None:
         help="Optional run directory (default: data/eval_runs/<timestamp>_<suite>).",
     )
     args = parser.parse_args()
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+        datefmt="%H:%M:%S",
+    )
+    logging.getLogger("httpx").setLevel(logging.WARNING)
 
     needs_embeddings = args.suite in {"retrieval", "both"} or SEARCH_MODE != "bm25"
     if needs_embeddings:
