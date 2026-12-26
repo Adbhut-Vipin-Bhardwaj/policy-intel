@@ -105,11 +105,11 @@ sqlite3 data/policy_intel.db "SELECT external_id, issuing_authority, published_a
 **Done**
 - Idempotent PIB RSS ingestion, raw HTML archival, and clean Markdown parsing (UTC timestamps)
 - Layout-aware chunking and configurable search (`hybrid` default, `bm25`, `vector` via `SEARCH_MODE`)
-- Plain-Python ReAct agent loop with citation enforcement, `TokenUsage` tracking, and default SSE streaming (`--no-stream` to disable)
-- Hand-authored 15-sample golden eval set (`src/policy_intel/eval/golden_set.json`), retrieval benchmark (`Recall@5`, `Hit@5`, `MRR`), and end-to-end agent eval with LLM-as-a-Judge
+- Plain-Python ReAct agent loop with citation enforcement, safe AST `calculate` tool, UTC date context, `TokenUsage` tracking, and default SSE streaming (`--no-stream` to disable)
+- Hand-authored 15-sample golden eval set (`src/policy_intel/eval/golden_set.json`), retrieval benchmark (`Recall@5`, `Hit@5`, `MRR`), and end-to-end agent eval with LLM-as-a-Judge (`1.000` across citation recall, faithfulness, correctness, and refusal accuracy in [docs/eval.md](docs/eval.md))
 
 **To Do**
-- Fix baseline eval findings (see [docs/eval.md](docs/eval.md)): calculator tool (`q004`), pass current date into agent prompt (`q007`), and grouped citation parsing (`q009`)
+- Add harder paraphrase, multi-hop, and date-range eval samples (current 15-sample set is saturated)
 - Keep the database fresh, because RSS feed only has ~20 most recent releases, so we should we able to have some backfill method.
 - Lightweight UI (helpful for interactive querying and eval curation later)
 
