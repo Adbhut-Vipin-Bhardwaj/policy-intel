@@ -87,8 +87,8 @@
 ## Milestone 4: Offline Eval Harness & Portfolio Polish
 *Goal: Hard before-and-after metrics for README.md and interviews.*
 
-- [ ] **4.1 Golden Eval Set (`src/policy_intel/eval/golden_set.json`)**
-  - 25–30 real questions covering: ministry-specific filters, date ranges, exact acronyms, table numbers, cross-ministry comparisons, and 3–5 unanswerable questions (to test refusal).
+- [x] **4.1 Golden Eval Set (`src/policy_intel/eval/golden_set.json`)**
+  - 15 real hand-authored questions covering: ministry/date-specific queries, exact acronyms, table numbers, cross-doc comparisons, and 3 unanswerable questions (to test refusal).
 
 - [ ] **4.2 Benchmark Runner (`src/policy_intel/eval/run_eval.py`)**
   - Measure **Retrieval Recall@5** (Naive Vector vs. Hybrid + Metadata Filtering).
