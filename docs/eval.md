@@ -141,27 +141,29 @@ Local run (gitignored): `data/eval_runs/20261226T151357Z_both/` (`react_agent (h
 
 ---
 
-## Iteration 2: Post-Fix Results (`ee8c129`, `git_dirty: false`)
+## Eval Iterations (Baseline → Iteration 3)
 
-Changes since baseline:
+**Iteration 2 (`ee8c129`, `git_dirty: false`)** — changes since baseline:
 1. Grouped citation regex (`[DOC:63, DOC:38]`, `[DOC:7, 8]`) in `src/policy_intel/eval/harness.py`.
 2. Injected `<context>Today's date (UTC): YYYY-MM-DD</context>` into the user prompt in `src/policy_intel/agent/loop.py` (keeps system prompt static for caching).
 3. Added safe AST-based `calculate(expression)` tool in `src/policy_intel/agent/tools.py` + instruction in `src/policy_intel/agent/system_prompt.md`.
 4. Set `LLM_TEMPERATURE=0.0`, `JUDGE_TEMPERATURE=0.0`, and logged `git_commit` + `git_dirty` in run metadata.
+- *Remaining finding (`q001`):* agent cited `[102]` / `[93]` without the `DOC:` prefix (`citation_recall=0.0`).
 
-Local run (gitignored): `data/eval_runs/20261226T185805Z_both/`.
+**Iteration 3 (`5cdfd71`, `git_dirty: false`)** — added concrete `[DOC:42]` example in `src/policy_intel/agent/system_prompt.md`.
 
-| Metric                   |      Baseline      | Iteration 2 (`ee8c129`) |
-| ------------------------ | :----------------: | :---------------------: |
-| Citation Recall          |      `0.833`       |       **`0.917`**       |
-| Faithfulness             |  `1.000 (12/12)`   |   **`1.000 (12/12)`**   |
-| Correctness              |  `0.833 (10/12)`   |   **`1.000 (12/12)`**   |
-| Refusal Accuracy         |   `1.000 (3/3)`    |    **`1.000 (3/3)`**    |
-| Judge Errors             |        `0`         |           `0`           |
-| Avg Steps                |       `2.00`       |         `2.07`          |
-| Avg Latency              |    `5196.3 ms`     |     **`3754.2 ms`**     |
-| Agent Tokens (avg / sum) | `3486.0` / `52290` |   `4119.0` / `61785`    |
-| Judge Tokens (avg / sum) | `2462.5` / `36938` |   `2535.5` / `38033`    |
+Local runs (gitignored): `data/eval_runs/20261226T185805Z_both/` (Iteration 2), `data/eval_runs/20261226T191944Z_both/` (Iteration 3).
 
-### Remaining Finding
-- **`q001` (DPDP Act):** `faithful=True, correct=True`, `citation_recall=0.0` — the agent *did* cite the right docs (`102` and `93`), but wrote `[102]` / `[93]` without the `DOC:` prefix.
+| Metric                   |      Baseline      | Iteration 2 (`ee8c129`) | Iteration 3 (`5cdfd71`) |
+| ------------------------ | :----------------: | :---------------------: | :---------------------: |
+| Citation Recall          |      `0.833`       |         `0.917`         |       **`1.000`**       |
+| Faithfulness             |  `1.000 (12/12)`   |     `1.000 (12/12)`     |   **`1.000 (12/12)`**   |
+| Correctness              |  `0.833 (10/12)`   |     `1.000 (12/12)`     |   **`1.000 (12/12)`**   |
+| Refusal Accuracy         |   `1.000 (3/3)`    |      `1.000 (3/3)`      |    **`1.000 (3/3)`**    |
+| Judge Errors             |        `0`         |           `0`           |           `0`           |
+| Avg Steps                |       `2.00`       |         `2.07`          |         `2.07`          |
+| Avg Latency              |    `5196.3 ms`     |       `3754.2 ms`       |     **`3424.5 ms`**     |
+| Agent Tokens (avg / sum) | `3486.0` / `52290` |   `4119.0` / `61785`    |   `4141.9` / `62128`    |
+| Judge Tokens (avg / sum) | `2462.5` / `36938` |   `2535.5` / `38033`    |   `2535.3` / `38029`    |
+
+> **Next honesty check:** This 15-sample set is now saturated (`100%`) — adding harder paraphrase, multi-hop, and date-range queries will keep the eval informative as the project grows.
