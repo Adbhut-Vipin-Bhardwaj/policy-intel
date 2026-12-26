@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 import json
 from pathlib import Path
+import re
 import time
 from typing import Any
 
@@ -12,6 +13,8 @@ from policy_intel.config import DEFAULT_TOP_K
 
 DEFAULT_GOLDEN_PATH = Path("src/policy_intel/eval/golden_set.json")
 DEFAULT_EVAL_DB = Path("data/eval_snapshot.db")
+
+_DOC_CITATION_RE = re.compile(r"\[DOC:(\d+)\]")
 
 RetrieveFn = Callable[[str, int], list[dict[str, Any]]]
 
@@ -142,4 +145,35 @@ def format_retrieval_summary(
             f"{res['mrr']:>6.3f} | {res['avg_latency_ms']:>8.1f}"
         )
     return "\n".join(lines)
+
+
+def extract_cited_doc_ids(answer: str) -> set[int]:
+    """Extract unique integer document IDs cited as [DOC:<id>] in an agent answer."""
+    return {int(match) for match in _DOC_CITATION_RE.findall(answer or "")}
+
+
+def extract_retrieved_context(tool_calls: list[dict[str, Any]]) -> str:
+    """Collect only snippets and full releases actually returned by agent tool calls."""
+    blocks: list[str] = []
+    for call in tool_calls:
+        name = call.get("name")
+        result = call.get("result")
+
+        if name == "search_releases" and isinstance(result, list):
+            for hit in result:
+                if not isinstance(hit, dict) or "document_id" not in hit:
+                    continue
+                blocks.append(
+                    f"[DOC:{hit['document_id']}] {hit.get('title') or ''} "
+                    f"({hit.get('issuing_authority') or ''}, {hit.get('published_at') or ''})\n"
+                    f"{hit.get('snippet') or ''}"
+                )
+        elif name == "get_full_release" and isinstance(result, dict) and "document_id" in result:
+            blocks.append(
+                f"[DOC:{result['document_id']}] {result.get('title') or ''} "
+                f"({result.get('issuing_authority') or ''}, {result.get('published_at') or ''})\n"
+                f"{result.get('parsed_content') or ''}"
+            )
+
+    return "\n\n---\n\n".join(blocks)
 
