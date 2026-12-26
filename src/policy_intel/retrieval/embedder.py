@@ -12,13 +12,25 @@ logger = logging.getLogger(__name__)
 _MODEL_CACHE: dict[str, Any] = {}
 
 
+def _select_device() -> str:
+    """Choose the best available PyTorch device (CUDA > XPU > CPU)."""
+    import torch
+
+    if torch.cuda.is_available():
+        return "cuda"
+    if hasattr(torch, "xpu") and torch.xpu.is_available():
+        return "xpu"
+    return "cpu"
+
+
 def _get_model(model_name: str = EMBEDDING_MODEL) -> Any:
     """Lazy-load and cache a SentenceTransformer model by name."""
     if model_name not in _MODEL_CACHE:
         from sentence_transformers import SentenceTransformer
 
-        logger.info("Loading embedding model: %s", model_name)
-        _MODEL_CACHE[model_name] = SentenceTransformer(model_name)
+        device = _select_device()
+        logger.info("Loading embedding model: %s (device=%s)", model_name, device)
+        _MODEL_CACHE[model_name] = SentenceTransformer(model_name, device=device)
     return _MODEL_CACHE[model_name]
 
 

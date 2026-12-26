@@ -1,6 +1,19 @@
 version = 1
 revision = 3
 requires-python = ">=3.13"
+resolution-markers = [
+    "sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu'",
+    "sys_platform != 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu'",
+    "extra != 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda' and extra != 'extra-12-policy-intel-xpu'",
+    "sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-cuda' and extra != 'extra-12-policy-intel-xpu'",
+    "sys_platform != 'linux' and extra == 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-cuda' and extra != 'extra-12-policy-intel-xpu'",
+    "extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-cuda' and extra != 'extra-12-policy-intel-xpu'",
+]
+conflicts = [[
+    { package = "policy-intel", extra = "cpu" },
+    { package = "policy-intel", extra = "cuda" },
+    { package = "policy-intel", extra = "xpu" },
+]]
 
 [[package]]
 name = "annotated-doc"
@@ -26,7 +39,7 @@ version = "4.16.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "idna" },
-    { name = "typing-extensions", marker = "python_full_version < '3.15'" },
+    { name = "typing-extensions", marker = "python_full_version < '3.15' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/a1/98/7e457a3b014976887a050561955c0b76e1e7e2d6e27b78ecef2ef80518f2/anyio-4.16.0.tar.gz", hash = "sha256:59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb", size = 310971, upload-time = "2026-11-01T11:20:07.282Z" }
 wheels = [
@@ -183,27 +196,37 @@ name = "cuda-bindings"
 version = "13.5.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cuda-pathfinder" },
+    { name = "cuda-pathfinder", marker = "extra == 'extra-12-policy-intel-cuda' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/04/0a/05a4f5e2b81838419b77c97f6d6d9de706d5461f25dcd3063ad4bd5b95fb/cuda_bindings-13.5.1-cp313-cp313-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:b69a347ba7b5e16e8a300d1b85754f0d6990e7d71654b3ca3cbec230713ce091", size = 7372466, upload-time = "2026-12-08T01:03:34.339Z" },
     { url = "https://files.pythonhosted.org/packages/ce/bf/43345ee5fd5c517e3f007dcdbd92cdb897b18cd23f3980e9802e49922c48/cuda_bindings-13.5.1-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:25aaf2c2fdd5ea901e6af1db09eb7e7b18d9829ba12ffcdbbee1f7023d75285d", size = 8369949, upload-time = "2026-12-08T01:03:36.083Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/ca/d07dcefa123efa990ffaaaad6e5267bd4ac747f89dcc96735e50f2ef41c3/cuda_bindings-13.5.1-cp313-cp313-win_amd64.whl", hash = "sha256:7d3f100fc74b05d0d9cb5ae85f6f9f59871a7eb665313f4c73aafbc88f2bb3bb", size = 8427193, upload-time = "2026-12-08T01:03:37.765Z" },
+    { url = "https://files.pythonhosted.org/packages/1f/88/82ea1c94bc6f41f69ba427981d848ebb732405c08c7574e9bd15aa6753dc/cuda_bindings-13.5.1-cp313-cp313-win_arm64.whl", hash = "sha256:1a6fe31714413025475fe73ec7713031b8ece8fb6789300ba4010f9663a64245", size = 7253980, upload-time = "2026-12-08T01:03:40.089Z" },
     { url = "https://files.pythonhosted.org/packages/4b/74/e4b8a077144f3a21fd693f91db06de25c932bc96fcd9ef0818d1fbbd1a60/cuda_bindings-13.5.1-cp314-cp314-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:47eb037d2f4091a35722978a0787513702cdffdcecf8646f4829331fdae029fb", size = 7458239, upload-time = "2026-12-08T01:03:41.759Z" },
     { url = "https://files.pythonhosted.org/packages/a2/d2/552682a6999bd5d9f0593e80a27bb8537315d902a43931362089f10a7388/cuda_bindings-13.5.1-cp314-cp314-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:8a427799890c94b94ad919d9d752ada2228a33f939bb89314616219b07aee80d", size = 8428951, upload-time = "2026-12-08T01:03:43.982Z" },
+    { url = "https://files.pythonhosted.org/packages/50/5c/5381b228f6564b65ab1e312a60f03011f636e465deed73808939f8eeeb3e/cuda_bindings-13.5.1-cp314-cp314-win_amd64.whl", hash = "sha256:ea6086c34620b9f9db3c4cbefef2d8ae429b7f1b79c1f5910bb22d250d63bc13", size = 8606196, upload-time = "2026-12-08T01:03:46.52Z" },
+    { url = "https://files.pythonhosted.org/packages/f6/12/641d664b746f822821bc53019d0d24ce5db8eea6c9af4152115e6d6849ae/cuda_bindings-13.5.1-cp314-cp314-win_arm64.whl", hash = "sha256:0b1b81306a3eda6768aa5a1b1c19c61411db4df0e6aa81541a09d76b776e35d0", size = 7846891, upload-time = "2026-12-08T01:03:49.031Z" },
     { url = "https://files.pythonhosted.org/packages/0e/dd/b408f1875dd6e52ea41ffa5e66d4bb9ffe76bf16cb52715d0221a7c0572d/cuda_bindings-13.5.1-cp314-cp314t-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:a8098605ab84560f97087c09e6fd82be707bb5bbab50e13cb0eabbf8450a7234", size = 7541400, upload-time = "2026-12-08T01:03:50.616Z" },
     { url = "https://files.pythonhosted.org/packages/4c/28/fed51df971d357df688f48acdb6204046d725deaefc5ed12099902636add/cuda_bindings-13.5.1-cp314-cp314t-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:e8e4ca4cffdb596470160546341b269d93447337e2301eed0fd37cb7805bc924", size = 8323394, upload-time = "2026-12-08T01:03:52.808Z" },
+    { url = "https://files.pythonhosted.org/packages/b2/1b/82a79f7ff33f61de1a4c16af348c616bb40c280466bebb984323675db6eb/cuda_bindings-13.5.1-cp314-cp314t-win_amd64.whl", hash = "sha256:44df263b020cee2b4c74724201ad454c8b3abfb33aeb0a99a965d5e582228c89", size = 9738654, upload-time = "2026-12-08T01:03:54.766Z" },
+    { url = "https://files.pythonhosted.org/packages/00/b0/346f4e1d2692ce346e62f44288d97ffca3b1f7985d8cd4de34dbfffe43a1/cuda_bindings-13.5.1-cp314-cp314t-win_arm64.whl", hash = "sha256:030fa3058475592a89d39a3e1c1f266ea1fc76b23a8761ef4c12838099280f30", size = 7386018, upload-time = "2026-12-08T01:03:56.725Z" },
     { url = "https://files.pythonhosted.org/packages/2d/29/cf3b5026294e334f9be83bf6951153f85d4456dd47b39927133f6c49f9b9/cuda_bindings-13.5.1-cp315-cp315-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:cc17d3c18194558b8089fb4f548e2a7fed7c29cae3946fc0566d07f5da949560", size = 7465634, upload-time = "2026-12-08T01:03:58.509Z" },
     { url = "https://files.pythonhosted.org/packages/ac/aa/46fb3c400313536f332761b3e6614f8a18bbd1d946ba6e1538b5cb89a69e/cuda_bindings-13.5.1-cp315-cp315-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:5a3b958b521b97fd4cf86bd0f14d3529a2389b44cf68be021b0533ab142785a3", size = 8434333, upload-time = "2026-12-08T01:04:00.136Z" },
+    { url = "https://files.pythonhosted.org/packages/04/9b/13c630db92e477333b1d9405bd38a30ea7fc0737b10515d51b913796b0b4/cuda_bindings-13.5.1-cp315-cp315-win_amd64.whl", hash = "sha256:6d6e6895dbecd7d31c8a27529b83fb6898b4326d23730263f55442fb910eb560", size = 8606476, upload-time = "2026-12-08T01:04:02.515Z" },
+    { url = "https://files.pythonhosted.org/packages/c5/ef/86ea0762e11c206213764e0124575ded123a9c3ca6864e9a1ea86d830c1f/cuda_bindings-13.5.1-cp315-cp315-win_arm64.whl", hash = "sha256:e7275193cdbede19e8c79bffb9fb91e24d94732ed3dac5d167b4001a226c6901", size = 7853210, upload-time = "2026-12-08T01:04:04.574Z" },
     { url = "https://files.pythonhosted.org/packages/ba/31/ec125403a210ffa453972967e8d93641e97af4318c3130ecd6085b1dccea/cuda_bindings-13.5.1-cp315-cp315t-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:8eb2ee5a7949db8b03676aaee19f1c7a263cc75c3b7bfe95af52b4c3f5f2cc0b", size = 7562333, upload-time = "2026-12-08T01:04:06.306Z" },
     { url = "https://files.pythonhosted.org/packages/16/7b/776752da4659fe894df02420c925075fbb083e53e078afff93e1889c7679/cuda_bindings-13.5.1-cp315-cp315t-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:27865083179fc13eb02b3ce9a4c8a6f24f1e55d91365b3a7919c69e5c20f61a3", size = 8358786, upload-time = "2026-12-08T01:04:08.06Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/d8/1b07a3ce174450636d23f1ca53531b2b4054dc4e1655dcb1675a5b6da7dd/cuda_bindings-13.5.1-cp315-cp315t-win_amd64.whl", hash = "sha256:efe96a2c6734a819ba4957468b595522f2c9bed29e367369df050a7cba6b3813", size = 9735178, upload-time = "2026-12-08T01:04:09.819Z" },
+    { url = "https://files.pythonhosted.org/packages/b9/a5/11e2ee2facf0f0acda80dd01d1a01479409ace0759cfc6e89f90f849ebc1/cuda_bindings-13.5.1-cp315-cp315t-win_arm64.whl", hash = "sha256:8927056505dc702720e9d7af8d729cb178d1207ac81696fa2e2d2eed4bb1547b", size = 7381883, upload-time = "2026-12-08T01:04:11.921Z" },
 ]
 
 [[package]]
 name = "cuda-pathfinder"
-version = "1.10.1"
+version = "1.10.2"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4f/1c/44888af10552b71c3b2cd810de38f11b4832f6625ebe5a18ad5bee77ea08/cuda_pathfinder-1.10.1-py3-none-any.whl", hash = "sha256:54c5ae13b720864004609693c8db3f239e64ff16639a47a183ca85796e94605e", size = 65109, upload-time = "2026-12-18T19:44:06.764Z" },
+    { url = "https://files.pythonhosted.org/packages/57/a1/f429c98a636585afdbfdbcc54b60572b5f355326e2e4d4137640d4fa8bb3/cuda_pathfinder-1.10.2-py3-none-any.whl", hash = "sha256:8852df4715c81592b3eda8aa51dc5c1303116507eda5f4e0250305628ae8c8af", size = 65121, upload-time = "2026-12-22T20:24:08.011Z" },
 ]
 
 [[package]]
@@ -215,31 +238,55 @@ wheels = [
 ]
 
 [package.optional-dependencies]
+cublas = [
+    { name = "nvidia-cublas", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'aarch64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "nvidia-cuda-nvrtc", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'aarch64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+]
 cudart = [
-    { name = "nvidia-cuda-runtime", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32')" },
+    { name = "nvidia-cuda-runtime", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'aarch64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
 ]
 cufft = [
-    { name = "nvidia-cufft", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32')" },
-    { name = "nvidia-nvjitlink", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32')" },
+    { name = "nvidia-cufft", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'aarch64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "nvidia-nvjitlink", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'aarch64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
 ]
 cufile = [
-    { name = "nvidia-cufile", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux')" },
+    { name = "nvidia-cufile", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'aarch64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'aarch64' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'aarch64' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (platform_machine == 'x86_64' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'x86_64' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform != 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
 ]
 cupti = [
-    { name = "nvidia-cuda-cupti", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32')" },
+    { name = "nvidia-cuda-cupti", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'aarch64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+]
+cusolver = [
+    { name = "nvidia-cublas", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'aarch64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "nvidia-cusolver", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'aarch64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "nvidia-cusparse", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'aarch64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "nvidia-nvjitlink", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'aarch64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
 ]
 cusparse = [
-    { name = "nvidia-cusparse", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32')" },
-    { name = "nvidia-nvjitlink", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32')" },
+    { name = "nvidia-cusparse", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'aarch64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "nvidia-nvjitlink", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'aarch64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
 ]
 nvjitlink = [
-    { name = "nvidia-nvjitlink", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32')" },
+    { name = "nvidia-nvjitlink", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'aarch64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
 ]
 nvrtc = [
-    { name = "nvidia-cuda-nvrtc", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32')" },
+    { name = "nvidia-cuda-nvrtc", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'aarch64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
 ]
 nvtx = [
-    { name = "nvidia-nvtx", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32')" },
+    { name = "nvidia-nvtx", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda') or (platform_machine == 'aarch64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (platform_machine == 'AMD64' and sys_platform == 'win32' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'win32' and extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+]
+
+[[package]]
+name = "dpcpp-cpp-rt"
+version = "2026.1.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "intel-opencl-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "intel-openmp", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "intel-sycl-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b5/d7/c19db67c824c49f126b31b61bdd1f1cf9283e671daa254868b48987b6a43/dpcpp_cpp_rt-2026.1.2-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:77396a9e5e388bc9f778ec4c1131181966ea5e31fd68ed49b2613844e869dc1c", size = 28712, upload-time = "2026-09-05T10:34:19.508Z" },
+    { url = "https://files.pythonhosted.org/packages/cf/fe/37a95275a8a74053fbbb5de40338e19e0a1191ee6665a093d50c227475be/dpcpp_cpp_rt-2026.1.2-py2.py3-none-win_amd64.whl", hash = "sha256:1eeaceda2d11010a69bd891f12be08bdb4628f6ed3de9b2e53655bf6c19638d1", size = 58378, upload-time = "2026-09-05T10:35:11.818Z" },
 ]
 
 [[package]]
@@ -339,11 +386,11 @@ name = "httpx2"
 version = "2.18.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "anyio", marker = "sys_platform != 'emscripten'" },
-    { name = "httpcore2", marker = "sys_platform != 'emscripten'" },
-    { name = "httpx2-jsfetch", marker = "sys_platform == 'emscripten'" },
+    { name = "anyio", marker = "sys_platform != 'emscripten' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "httpcore2", marker = "sys_platform != 'emscripten' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "httpx2-jsfetch", marker = "sys_platform == 'emscripten' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
     { name = "idna" },
-    { name = "truststore", marker = "sys_platform != 'emscripten'" },
+    { name = "truststore", marker = "sys_platform != 'emscripten' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/07/34/15ac43ec1628a2528169ae86189ebdfa59bf7987e75fe3060a858f3c0902/httpx2-2.18.1.tar.gz", hash = "sha256:f88c9d269efd0b6ee4a8e646a58d2729e91deca8573c99b735de5c9623cb58d6", size = 106142, upload-time = "2026-12-07T12:51:56.39Z" }
 wheels = [
@@ -367,7 +414,7 @@ dependencies = [
     { name = "click" },
     { name = "filelock" },
     { name = "fsspec" },
-    { name = "hf-xet", marker = "platform_machine == 'AMD64' or platform_machine == 'ARM64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64'" },
+    { name = "hf-xet", marker = "platform_machine == 'AMD64' or platform_machine == 'ARM64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
     { name = "httpx2" },
     { name = "packaging" },
     { name = "pyyaml" },
@@ -389,12 +436,99 @@ wheels = [
 ]
 
 [[package]]
+name = "impi-rt"
+version = "2021.18.1"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0e/88/a4f4392dcf96a33e53348584f0935f800292e96d093da298fcb8088ae9dd/impi_rt-2021.18.1-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:51ca89c1e64e60d86a7d40a7d6124312ba63aafc03fb6aacc140b3c66371d814", size = 128802670, upload-time = "2026-07-14T12:41:23.632Z" },
+    { url = "https://files.pythonhosted.org/packages/01/35/6ef32a71394233a996ca56c15c1e4218040367a0758bf2fd0868fe34347f/impi_rt-2021.18.1-py2.py3-none-win_amd64.whl", hash = "sha256:a4ec3c4b6bda016db573b2505a4d7c59ddfb0c94553eead301da917891c7b6ab", size = 21855822, upload-time = "2026-07-14T12:41:35.392Z" },
+]
+
+[[package]]
 name = "iniconfig"
 version = "2.3.1"
 source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/01/e1/2069291243c926a2ff1cd706c7f3eeb9b62144bf60f77c9fb9ff2fb26bd3/iniconfig-2.3.1.tar.gz", hash = "sha256:67f4b9c50da0dedf52af349e7749a80a9057a5031199791b906c3bb3ae878960", size = 21209, upload-time = "2026-10-06T22:48:38.076Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl", hash = "sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7", size = 7552, upload-time = "2026-10-06T22:48:36.959Z" },
+]
+
+[[package]]
+name = "intel-cmplr-lib-rt"
+version = "2026.1.2"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0b/2d/94c431fe41bcc56d9834af652f844721798a139c9f0a7b999e6338aebd0a/intel_cmplr_lib_rt-2026.1.2-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:b4a975deeb97eee26c15e7038f63635c4dacc33151506f2e5c56cc5758cbe462", size = 40187843, upload-time = "2026-09-05T10:34:39.237Z" },
+    { url = "https://files.pythonhosted.org/packages/b4/73/72313a120a964ff7ebe0af8d15b464b5b4e04f6a4088b62f620878b8a07e/intel_cmplr_lib_rt-2026.1.2-py2.py3-none-win_amd64.whl", hash = "sha256:7b15df26eb09cf7b99395a14fa3158fc62f274085eaa20f4ec4f667c379b4e30", size = 12976361, upload-time = "2026-09-05T10:35:13.924Z" },
+]
+
+[[package]]
+name = "intel-cmplr-lib-ur"
+version = "2026.1.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "umf", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/80/f0/b7e8305da2d2ea162599795886d03a809bf1554ec5079c59f147b506f277/intel_cmplr_lib_ur-2026.1.2-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:b27207f3b42d12ce88cd53ca8b3b7a7e79755aa07a84eccf1c209fcbefe468bf", size = 31636265, upload-time = "2026-09-05T10:34:45.121Z" },
+    { url = "https://files.pythonhosted.org/packages/83/52/bf0781e69da7f02141635b68c16daa7756e980f0ba29f78a7f4332ee3985/intel_cmplr_lib_ur-2026.1.2-py2.py3-none-win_amd64.whl", hash = "sha256:e2ef94d758948a5c52090f723bc113b8614a8a4187f017668d0375b72a8be653", size = 1321751, upload-time = "2026-09-05T10:34:55.501Z" },
+]
+
+[[package]]
+name = "intel-cmplr-lic-rt"
+version = "2026.1.2"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/27/5d/8cae7c2c43d61b0434adc4d68ac56955c3ebd5443c77842fce6abe3ac357/intel_cmplr_lic_rt-2026.1.2-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:f4d8ec7bada4e21f1c16555b6a2be7ba1d28a11463dd7bbb57055e0c41c4a2fb", size = 18912, upload-time = "2026-09-05T10:34:36.43Z" },
+    { url = "https://files.pythonhosted.org/packages/b9/d9/8bd39a8087018620429780e68c1dc8394948a399a7dc3253964109727238/intel_cmplr_lic_rt-2026.1.2-py2.py3-none-win_amd64.whl", hash = "sha256:fb8076864a666a8e646cdeb25e724ab82a6aa928abbcf8c1096cc1bba49867ec", size = 49549, upload-time = "2026-09-05T10:35:16.307Z" },
+]
+
+[[package]]
+name = "intel-opencl-rt"
+version = "2026.1.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "intel-cmplr-lic-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "tbb", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1d/3d/895a1628ca64752a235a045a649609d6e3b3f42b1588312225bf2fd7dd48/intel_opencl_rt-2026.1.2-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:b543a09209fc157a70eb40f72338862a35cf86ad1ef4808d4e89cf0078bf8947", size = 204251780, upload-time = "2026-09-05T10:34:26.365Z" },
+    { url = "https://files.pythonhosted.org/packages/94/4e/dea179a1beb493fcf5bfc5f4680f5a2660373b8f00be0ce3ec89eeeb3942/intel_opencl_rt-2026.1.2-py2.py3-none-win_amd64.whl", hash = "sha256:9b4da9a4e12e56c5eda5c93c22a8eb0579f5811d27a5d8cc1171303208308320", size = 109497438, upload-time = "2026-09-05T10:35:08.433Z" },
+]
+
+[[package]]
+name = "intel-openmp"
+version = "2026.1.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "intel-cmplr-lib-ur", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8b/4d/27cb1284bee222fdd4f4280a651c264031bc1f8ebbdbd29cdfd0f906a466/intel_openmp-2026.1.2-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:4612231a3605db891265c1d8cc4af49ee66009dc55f24012770a9faf3d8ac35e", size = 52545398, upload-time = "2026-09-05T10:34:33.577Z" },
+    { url = "https://files.pythonhosted.org/packages/0c/a8/7b7c00ac0f74cedf36f8623c5eb57fe43d0e172b8ce939043f63beb1f16e/intel_openmp-2026.1.2-py2.py3-none-win_amd64.whl", hash = "sha256:c5fd1bfb8306f7a21abc7494c700ca117bf4abbde841e48b263904ac50b1d694", size = 26355279, upload-time = "2026-09-05T10:35:02.971Z" },
+]
+
+[[package]]
+name = "intel-pti"
+version = "1.1.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/80/60/a94fd058dfed6c774ab376279a38c1e8822b9b7ab4a9c8e0f5b960f3a8e3/intel_pti-1.1.0-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:62bb374068d5e43239db7a75d19e673e21be68603092de6238522cad4ea8c9ca", size = 1771745, upload-time = "2026-08-25T10:33:02.79Z" },
+    { url = "https://files.pythonhosted.org/packages/37/d8/bcb8c6e683bfb272cdc7779b2705b625efe92e707ce6ce072bc9a5159696/intel_pti-1.1.0-py2.py3-none-win_amd64.whl", hash = "sha256:34211ebb05c6e4723c20c94c46e467a60f444365b17d659e13d3e8000f39e99a", size = 774243, upload-time = "2026-08-25T13:55:09.932Z" },
+]
+
+[[package]]
+name = "intel-sycl-rt"
+version = "2026.1.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "intel-cmplr-lib-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "intel-cmplr-lib-ur", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "intel-cmplr-lic-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/80/3c/f8ef51b3d21eb1b2e7d1b302877d3354bbe3a0e728c5a8c4f9b7ff080957/intel_sycl_rt-2026.1.2-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:9f4c9aff11177a29ff81bcecffd47e43b1edf54b766f97ed1dac13a820b649e6", size = 134125494, upload-time = "2026-09-05T10:34:51.517Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/dc/4e417cda4969522bd4f8436044eeb016feeb9fb8ebdb0b72cd8e185d6798/intel_sycl_rt-2026.1.2-py2.py3-none-win_amd64.whl", hash = "sha256:7f1f3d92adeb135b6129bbe6f7d939c0416e584594d038213a74fb56237e619a", size = 58045742, upload-time = "2026-09-05T10:34:59.085Z" },
 ]
 
 [[package]]
@@ -613,6 +747,20 @@ wheels = [
 ]
 
 [[package]]
+name = "mkl"
+version = "2026.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "intel-openmp", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "onemkl-license", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "tbb", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/61/da/4921e17b1f455f7fed30d5cc0964f3289eee6a6cb03cdf7d5e20c14bd025/mkl-2026.1.0-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:4d5a26449818a8aebd4b2aaf6b291831e691f9cf74b152df49b99cf48bbd5360", size = 224034262, upload-time = "2026-07-01T15:11:10.038Z" },
+    { url = "https://files.pythonhosted.org/packages/d6/bd/e35bd5477278c91b0f5d4733b13009d183c284d636d68c649204858c207a/mkl-2026.1.0-py2.py3-none-win_amd64.whl", hash = "sha256:8194a8270d70622eff00eec84c793efc382b14848b98c3ace6bacdda42170a80", size = 180806880, upload-time = "2026-07-01T15:14:02.845Z" },
+]
+
+[[package]]
 name = "mpmath"
 version = "1.3.0"
 source = { registry = "https://pypi.org/simple" }
@@ -703,14 +851,15 @@ wheels = [
 
 [[package]]
 name = "nvidia-cublas"
-version = "13.4.3.11"
+version = "13.4.1.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cuda-nvrtc" },
+    { name = "nvidia-cuda-nvrtc", marker = "extra == 'extra-12-policy-intel-cuda' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu')" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/87/a1/539b16c54e3f0d15e4739ac4e2855fe022b370d963dd1e3264992353e5d9/nvidia_cublas-13.4.3.11-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:6dcd22a3f6e7feaef1a22bfa98faa101c85673b4986926064f1c220437ea038e", size = 513053856, upload-time = "2026-10-28T16:04:38.534Z" },
-    { url = "https://files.pythonhosted.org/packages/42/4c/88be5ab23a60197dce6c4af7098be80fde0bbd146186d4908e50cc5823ab/nvidia_cublas-13.4.3.11-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:56682374ec2a1c386b20308a834ebb346c438db29db143e6e75b70b1b0009eea", size = 404880902, upload-time = "2026-10-28T16:05:56.301Z" },
+    { url = "https://files.pythonhosted.org/packages/d0/a0/5cd9d4b08a8320f7ca150ee0d66c97e98092922e338336cb4b62da7500c3/nvidia_cublas-13.4.1.3-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:4eb1472bf92b741e7cf24da7978dde251b58ddec2092d9f6a04f3623eb4e9a15", size = 513048232, upload-time = "2026-07-16T09:45:07.751Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/97/d483a41da34df5c88727c57319576967f6d7befba5028d70928d2999635e/nvidia_cublas-13.4.1.3-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:a5917cb642cfb07f4a0231ee16aec7e2e0357d8cb8b1b78a0c9c68dba3e6afc7", size = 404870805, upload-time = "2026-07-16T09:46:05.62Z" },
+    { url = "https://files.pythonhosted.org/packages/bc/0f/8982a363ab246d22876f3eb8baccce81f0da6304d39f86d63b67389c5457/nvidia_cublas-13.4.1.3-py3-none-win_amd64.whl", hash = "sha256:7e7f780caf07bde7b36b0d25bdad29e8ccbacfc4b75066907bdb601af1e6d4aa", size = 388920654, upload-time = "2026-07-16T10:05:36.737Z" },
 ]
 
 [[package]]
@@ -720,6 +869,8 @@ source = { registry = "https://pypi.org/simple" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/81/dc/9a056ef9bd05c55ddaed3afce160702e4ce8303b9ec1b38066044c18dcd2/nvidia_cuda_cccl-13.3.5.0.6-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:6f30b8076b3e69951c459c94ae190bde51924b320076ebaec376d36848b4c76e", size = 4113650, upload-time = "2026-11-04T23:21:46.803Z" },
     { url = "https://files.pythonhosted.org/packages/a7/7e/4aa67cca14e0558b5a151a692f5ffe609930cdfc20d16c7a584de68424d4/nvidia_cuda_cccl-13.3.5.0.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:d5230098fa2df5021e1a00c0c4eee41797671a91119d31e892463e5ccf3ee326", size = 4113651, upload-time = "2026-11-04T23:21:54.262Z" },
+    { url = "https://files.pythonhosted.org/packages/6e/36/cda28cc973cc31c710d83256cc5b225922a04e3a361fa1a19c166206f805/nvidia_cuda_cccl-13.3.5.0.6-py3-none-win_amd64.whl", hash = "sha256:6e1f96b71d582171cebd9ae1d7ffbfc726e112a0a41aef77b9ead500aad7e0a2", size = 4113630, upload-time = "2026-11-04T23:34:33.947Z" },
+    { url = "https://files.pythonhosted.org/packages/05/97/d71b6887711e37f19fbb22b624f412fcf226188b194cc1df5c48d6c61f2d/nvidia_cuda_cccl-13.3.5.0.6-py3-none-win_arm64.whl", hash = "sha256:a729999ca75633c6e2c7f48804fa982e00d75e5416284d010fadf82646c1d854", size = 4120910, upload-time = "2026-11-04T23:39:29.265Z" },
 ]
 
 [[package]]
@@ -729,6 +880,7 @@ source = { registry = "https://pypi.org/simple" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/e1/ab/52414925ea803a5f86b994ae97d951e5943ed27a6f1da4a5c4ac09e308af/nvidia_cuda_cupti-13.2.86-py3-none-manylinux_2_25_aarch64.whl", hash = "sha256:d9a5c133f73fcb9013f3ada0da6fb54d4117618d81f3f5a0419417ea6ee829d4", size = 11760263, upload-time = "2026-07-16T09:35:34.643Z" },
     { url = "https://files.pythonhosted.org/packages/b4/76/a10d9fb5d9a0e46d5f95e5520bd1b2d8ad22a9c0a09d2f8c20c5ee842a96/nvidia_cuda_cupti-13.2.86-py3-none-manylinux_2_25_x86_64.whl", hash = "sha256:8fa29f15dd8336181f961764d9d95236fc6b931dd0c8fcf8cd70aab0c310b586", size = 11988600, upload-time = "2026-07-16T09:36:06.061Z" },
+    { url = "https://files.pythonhosted.org/packages/fd/7a/7dadeb6faa141c07e608d9ed1dcb355c97b11b42f61106e41937e10da643/nvidia_cuda_cupti-13.2.86-py3-none-win_amd64.whl", hash = "sha256:10837e2910753a7726c0243aa113e2bd65c0edee6f6f3e097db1757a8eac2c9e", size = 8175943, upload-time = "2026-07-16T10:00:42.314Z" },
 ]
 
 [[package]]
@@ -738,6 +890,7 @@ source = { registry = "https://pypi.org/simple" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/1e/39/c58835ec8392a91b8d7bad83760eafc3085f64788b722ec2b44a27b3ca3e/nvidia_cuda_nvrtc-13.2.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl", hash = "sha256:8111c5130e967b78222ea2124145f8efe9ce201b752b2579a2513100a53be1c5", size = 47018468, upload-time = "2026-07-16T09:40:35.085Z" },
     { url = "https://files.pythonhosted.org/packages/13/95/029e91026e1d378cba9fb2cdb62394bb15d06de7586bab73d76397df6b7f/nvidia_cuda_nvrtc-13.2.86-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:1e5d7b411a2eb83f5c71c98d58133a763fc9fa86a4241ee320c5c4782d9ad1fd", size = 44755454, upload-time = "2026-07-16T09:39:59.909Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/4e/2a19f2aa79ffc822c0d2be7c161fcac5a8b43aebd554c79ff982bb44071e/nvidia_cuda_nvrtc-13.2.86-py3-none-win_amd64.whl", hash = "sha256:bf070582c2d8b03f681cea8d34a9de900d808607deb813a826ecb3a585606f9a", size = 40818138, upload-time = "2026-07-16T10:02:27.876Z" },
 ]
 
 [[package]]
@@ -747,18 +900,20 @@ source = { registry = "https://pypi.org/simple" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/89/d4/fa981071e3d9f29158ca16c69ee617831cd6df4dd47024149c16eec717f8/nvidia_cuda_runtime-13.2.86-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:37844957894bfdecf90243568d21a2cb251b66106915b71459a23c8e6ef2da69", size = 2341433, upload-time = "2026-07-16T09:33:00.116Z" },
     { url = "https://files.pythonhosted.org/packages/70/c6/8f8c5e893d183082ea78f973aebc7ebc845ee219d68bddac73b0f62490fe/nvidia_cuda_runtime-13.2.86-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:3498247680dfddce31bad102af7e3e26fc795342a3cac64722bb0fa95e7f60f0", size = 2323576, upload-time = "2026-07-16T09:33:28.652Z" },
+    { url = "https://files.pythonhosted.org/packages/1f/7f/0849696e8ea074fd6c30864a235ab232683c71cb8e6a88186d48fc62120f/nvidia_cuda_runtime-13.2.86-py3-none-win_amd64.whl", hash = "sha256:b26f5dd86e67f0eb404ae679185e1c49fe546fa9a47b32dee31312f65ccfe764", size = 3154679, upload-time = "2026-07-16T10:00:09.778Z" },
 ]
 
 [[package]]
 name = "nvidia-cudnn-cu13"
-version = "9.28.1.4"
+version = "9.26.0.51"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cublas" },
+    { name = "nvidia-cublas", marker = "extra == 'extra-12-policy-intel-cuda' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu')" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/08/b2/e50ec98e7d746d194aafab84dfb5a49b29ba1934441ddc613833ea0bdac7/nvidia_cudnn_cu13-9.28.1.4-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:759b6a4919951ed8ec603dec97b96f6a6396c8269b95b3d345526e2471fb433d", size = 597008823, upload-time = "2026-11-06T21:49:26.555Z" },
-    { url = "https://files.pythonhosted.org/packages/ef/6f/94535c450d44a68ef0b43d7a5e54c0e5ecda2ca3db7daec5d54c8d94e0d8/nvidia_cudnn_cu13-9.28.1.4-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:a54f205b1db1f2895d99f398754db1369816f0569dd459731f925635cf7b65ec", size = 516817937, upload-time = "2026-11-06T21:52:16.695Z" },
+    { url = "https://files.pythonhosted.org/packages/c5/1c/01e1dd3dec6ffe0baaff7e722b8946d867353d05a01301f128f1730fde0b/nvidia_cudnn_cu13-9.26.0.51-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:8e5b4f5eccff721416f70ecf4353172fc4d5cdd8ca869fe6f983a4a5b0147b20", size = 595329497, upload-time = "2026-09-10T16:45:39.945Z" },
+    { url = "https://files.pythonhosted.org/packages/ac/1b/ea72dd62f26ce3e0a7870b85148b75a5987507629b712deebeb87f7cce9a/nvidia_cudnn_cu13-9.26.0.51-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:9c976d539786698c71d6bcdbe2053b7485fae062ff7e1215d2f2ff67b1a2149a", size = 519150073, upload-time = "2026-09-10T16:47:58.332Z" },
+    { url = "https://files.pythonhosted.org/packages/d6/1f/9c5d7ed254d7040192b4bb4eef669ba3ed66a3c4576c50f7d2385b255c8e/nvidia_cudnn_cu13-9.26.0.51-py3-none-win_amd64.whl", hash = "sha256:8e37a83d7dd7c2663afcae38b1c95c5e9e7c9754f313800da95ca81439fa37f9", size = 419603885, upload-time = "2026-09-10T16:51:07.436Z" },
 ]
 
 [[package]]
@@ -766,11 +921,12 @@ name = "nvidia-cufft"
 version = "12.2.0.57"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-nvjitlink" },
+    { name = "nvidia-nvjitlink", marker = "extra == 'extra-12-policy-intel-cuda' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/07/8d/f650e6d527f9d22b5ded906c000eaebb037721c06d4ecd906df62f300979/nvidia_cufft-12.2.0.57-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:1ed438568ae1088ba2c25789d10205d4104b8b140b7bd942e39a787947a0fb74", size = 218244742, upload-time = "2026-07-16T09:47:08.76Z" },
     { url = "https://files.pythonhosted.org/packages/41/28/868ed0c6ade5e6a75b25166b3cf191f4a2ff58ad618c1e40befb776c97c5/nvidia_cufft-12.2.0.57-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:34da27fadf3979b0b042c43823f0530be8408b86df31ee0108e1ca0b621d4ef6", size = 218258101, upload-time = "2026-07-16T09:47:50.978Z" },
+    { url = "https://files.pythonhosted.org/packages/b2/48/4a943a66093ec0e9e077bf584462d35d9feed297a76078a78582841985f2/nvidia_cufft-12.2.0.57-py3-none-win_amd64.whl", hash = "sha256:89b78b2b60d6ca1fb7dab7d1a4af135d69d586d18a216ca84e51db5901cd41d0", size = 217463602, upload-time = "2026-07-16T10:06:13.575Z" },
 ]
 
 [[package]]
@@ -787,13 +943,14 @@ name = "nvidia-cusolver"
 version = "12.2.0.11"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cublas" },
-    { name = "nvidia-cusparse" },
-    { name = "nvidia-nvjitlink" },
+    { name = "nvidia-cublas", marker = "extra == 'extra-12-policy-intel-cuda' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu')" },
+    { name = "nvidia-cusparse", marker = "extra == 'extra-12-policy-intel-cuda' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu')" },
+    { name = "nvidia-nvjitlink", marker = "extra == 'extra-12-policy-intel-cuda' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/60/df/9e6b603f1d64040ce3e076e9bce1b78e2d588d0aabc9783f351cecd861ab/nvidia_cusolver-12.2.0.11-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:8be097fca28de6be0990ab216ee9b804dd51077e1d1d83acf6c9850650bdc64d", size = 250383075, upload-time = "2026-07-16T09:50:16.355Z" },
     { url = "https://files.pythonhosted.org/packages/e4/a4/90f7ade9992190788658c3c285f196fdb9bcc3a5bb93a325c245121d22fd/nvidia_cusolver-12.2.0.11-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:fab5778f6769947389a1a6abc07e635576825a08c0ffc68c3ae7f1392c794b42", size = 227913465, upload-time = "2026-07-16T09:50:56.976Z" },
+    { url = "https://files.pythonhosted.org/packages/02/12/c5c52523ec7970b193837b79f4b892122c24dc5ee5a6b1fae26dae1a31ca/nvidia_cusolver-12.2.0.11-py3-none-win_amd64.whl", hash = "sha256:364511c9974ef1fcde2ca197caebfe0994ece2cb33bc27117eeb88b8cee5c46d", size = 217690140, upload-time = "2026-07-16T10:07:33.457Z" },
 ]
 
 [[package]]
@@ -801,29 +958,31 @@ name = "nvidia-cusparse"
 version = "12.7.10.12"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-nvjitlink" },
+    { name = "nvidia-nvjitlink", marker = "extra == 'extra-12-policy-intel-cuda' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/60/35/abbd278fb6d039fcfb5175efa10a21007a11878bec59920d84854b47d766/nvidia_cusparse-12.7.10.12-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:597eff2cd83e3ab1d1e3a0dce9c9c879d77cf64ec2659bfdb5af6a5d02e7aaa9", size = 169043093, upload-time = "2026-07-16T09:51:37.058Z" },
     { url = "https://files.pythonhosted.org/packages/bc/46/3a9700cc13f30c9279af9a862363535c814fa27597199b21fd93cad66237/nvidia_cusparse-12.7.10.12-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:25907c75e4db1581685f06f61cc6cdecc04611765516a52373e0a18ebd69fa00", size = 150999307, upload-time = "2026-07-16T09:52:17.727Z" },
+    { url = "https://files.pythonhosted.org/packages/2c/28/355676e73dd07d1a41cc33904a8b4fbb22b6fe97662e5ec47c535fe7e9e3/nvidia_cusparse-12.7.10.12-py3-none-win_amd64.whl", hash = "sha256:6b1e82056a0865c5b4f5da6adbebb15244e9a2b8aeea0838a9cf725e16523c53", size = 149276551, upload-time = "2026-07-16T10:08:16.871Z" },
 ]
 
 [[package]]
 name = "nvidia-cusparselt-cu13"
-version = "0.8.1.post1"
+version = "0.8.1"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/06/e8/ac5f838daf0c563a1ee988a76f0184cf91c87f89fe41de4de297379e8e16/nvidia_cusparselt_cu13-0.8.1.post1-py3-none-manylinux2014_aarch64.whl", hash = "sha256:a09083b10c1290385107431c834d623580ff53df7dd5acd9b25f724e67fba8bf", size = 221051407, upload-time = "2026-10-21T18:26:07.391Z" },
-    { url = "https://files.pythonhosted.org/packages/eb/4d/84149aecfc0cc3c448e09494ba1a71b1667f3dc4179c79834a3c708046aa/nvidia_cusparselt_cu13-0.8.1.post1-py3-none-manylinux2014_x86_64.whl", hash = "sha256:0dd8522d704f8181f5fa60b14e350495096bc53990749b7685e82262ac53b48c", size = 170148641, upload-time = "2026-10-21T18:26:41.087Z" },
+    { url = "https://files.pythonhosted.org/packages/46/e1/cdc1797eadf82d3a9a575a19b33fdc871a97edbec42c00b5b5e914f4aff4/nvidia_cusparselt_cu13-0.8.1-py3-none-manylinux2014_aarch64.whl", hash = "sha256:4dca476c50bf4780d46cd0bfbd82e2bc10a08e4fef7950917ce8d7578d22a23f", size = 221051344, upload-time = "2025-09-05T18:49:51.289Z" },
+    { url = "https://files.pythonhosted.org/packages/34/7d/2661f2fb3ac4302f3a246f5fc030213ac60c1fe0bce84f9783dbd831dbb7/nvidia_cusparselt_cu13-0.8.1-py3-none-manylinux2014_x86_64.whl", hash = "sha256:786ce87568c303fadb5afcc7102d454cd3040d75f6f8626f5db460d1871f4dd0", size = 170148586, upload-time = "2025-09-05T18:50:50.248Z" },
+    { url = "https://files.pythonhosted.org/packages/31/83/f3647ce26916c94a6ca4ff1810623e2c405cff2dea6e78d29516b2514df9/nvidia_cusparselt_cu13-0.8.1-py3-none-win_amd64.whl", hash = "sha256:dccbd362f91a7b9024d1f55ee9f548ac065027ff15d8c8b0db889ab3a8f31215", size = 156885108, upload-time = "2025-09-05T18:51:35.958Z" },
 ]
 
 [[package]]
 name = "nvidia-nccl-cu13"
-version = "2.32.3"
+version = "2.30.7"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/58/0a/c29c302036a06d27dd732588f3fd8ee89b1f7b0087e38c668ae7be8ff7b2/nvidia_nccl_cu13-2.32.3-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:a5bee92b2f4af218c109f8d221c3c9adcc752b94ae0ffcb0ed5abf9341a7724c", size = 305107282, upload-time = "2026-09-22T08:30:28.048Z" },
-    { url = "https://files.pythonhosted.org/packages/5b/29/6b277e63c92d91f9cb4d1a3a554e148983de39d54baa652bb52c798af78e/nvidia_nccl_cu13-2.32.3-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:1459723080ac889d73a26edfa3e04383a7928ab31ac8f0ec43b3ea9548b04ff3", size = 305100071, upload-time = "2026-09-22T08:30:53.705Z" },
+    { url = "https://files.pythonhosted.org/packages/d1/21/a73174c6157101bdf1ffc22b517f76ff0082613989dd9bc8f43e8034caac/nvidia_nccl_cu13-2.30.7-py3-none-manylinux_2_18_aarch64.whl", hash = "sha256:ca786ffa5a647c75d4d1f5cc72a6c4f537947e2ba8823d7c8aaf768e7a7b9f77", size = 215983881, upload-time = "2026-06-09T03:23:15.633Z" },
+    { url = "https://files.pythonhosted.org/packages/3f/34/c500f90c7ae641b8e0f98965b36b8a7ac79cc8b296e8d251fe3eb592ee54/nvidia_nccl_cu13-2.30.7-py3-none-manylinux_2_18_x86_64.whl", hash = "sha256:cefa7fdb9710efd0f39c5f1be1d61ff6fc9a996c451265bd7fbdcf9455ed4b50", size = 215965170, upload-time = "2026-06-09T03:23:39.73Z" },
 ]
 
 [[package]]
@@ -833,18 +992,20 @@ source = { registry = "https://pypi.org/simple" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b6/09/fe593f429d7ebd80c48f62c2f15b8d73020dff8323e7894aa6daec09653a/nvidia_nvjitlink-13.5.79-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl", hash = "sha256:a5921ccc7a3b110952e60bfac6b4886d296f526d51c07beeef7e51113651dcf0", size = 47296552, upload-time = "2026-12-07T17:12:23.274Z" },
     { url = "https://files.pythonhosted.org/packages/69/57/9be4751dc799ad3ef9a21b8da87a6885b309941b3e87e84123688b546efb/nvidia_nvjitlink-13.5.79-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:65e301e7ebdad11a93179582067b56fda847f6c180471d2078817ecd6c7fbfe9", size = 46357649, upload-time = "2026-12-07T17:12:14.046Z" },
+    { url = "https://files.pythonhosted.org/packages/8c/e0/386cbba6ed9cf24475c44c4e85275c5e3c07fdc7a398c5dc6468cacadb39/nvidia_nvjitlink-13.5.79-py3-none-win_amd64.whl", hash = "sha256:999db16f69b485ca0ce1c81fbdd28a308137662d8f6585790ab75b49510c83b8", size = 42267627, upload-time = "2026-12-07T17:17:07.146Z" },
+    { url = "https://files.pythonhosted.org/packages/9e/35/65a0a2bca25b4bc261d1a21b9212aa533dcb9a206b937b82fbb0ebf042f4/nvidia_nvjitlink-13.5.79-py3-none-win_arm64.whl", hash = "sha256:a534ef0c7cc0fc58f682468b30e18ee4b2f91a42df1fd7d10f317df6621a9d63", size = 38552753, upload-time = "2026-12-07T17:21:45.508Z" },
 ]
 
 [[package]]
 name = "nvidia-nvshmem-cu13"
-version = "3.8.0"
+version = "3.7.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cuda-cccl" },
+    { name = "nvidia-cuda-cccl", marker = "extra == 'extra-12-policy-intel-cuda' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu')" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/49/a3/a17ee2e50d4cdf0a18716d8ded8be8248430f768c87f6807d431681645c2/nvidia_nvshmem_cu13-3.8.0-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:8120175024f52a64323cfc5d645e95ac7345f1ee243a998d140ce19163285294", size = 181881399, upload-time = "2026-09-22T19:28:14.298Z" },
-    { url = "https://files.pythonhosted.org/packages/74/5d/674525ba89232e9f7ae71f393ee97a7855e82728099ebda4c377901300e2/nvidia_nvshmem_cu13-3.8.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:81a4d1f666543e6d34df6d2ff940c7da1435e34e186aab6f3c2b48861b64ef38", size = 182092449, upload-time = "2026-09-22T19:29:13.847Z" },
+    { url = "https://files.pythonhosted.org/packages/81/11/1767ef120299972822a43aceffbc81ac813aad2089d817e36e4e12aa4c9c/nvidia_nvshmem_cu13-3.7.2-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:0e748308b9e0a8a8d81859353f3e6c98fbe85a85f652a915a2ba60149a0bd124", size = 135174619, upload-time = "2026-07-17T19:24:15.404Z" },
+    { url = "https://files.pythonhosted.org/packages/4f/4a/037dfbbafc96ad1828ef62326f27970cae2c0eb271cf5b8e6922f32a7427/nvidia_nvshmem_cu13-3.7.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:b9a4f843c62b5dded8ad33fd6d220e007dcd39f06cee549292f5ba14ce4c235c", size = 135397797, upload-time = "2026-07-17T19:25:26.4Z" },
 ]
 
 [[package]]
@@ -854,6 +1015,111 @@ source = { registry = "https://pypi.org/simple" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/49/ee/16bde09927e7ffacd50b117cd7d1dc764d145f03249fc41fdf6dfba3301f/nvidia_nvtx-13.2.86-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:968ce72baee2a01791c7d3254000eac81f24677b0b91c62d21b449a1f309c245", size = 153463, upload-time = "2026-07-16T09:41:23.242Z" },
     { url = "https://files.pythonhosted.org/packages/52/5f/74e2d29240de30a971d59ca20f4a3c4f2720cd49752809eeb4177d385c2c/nvidia_nvtx-13.2.86-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:1c6ae1be92fba569dd271f7b9b3056f99f5642726dc6c53d1b93ae4110c398fb", size = 154292, upload-time = "2026-07-16T09:40:53.791Z" },
+    { url = "https://files.pythonhosted.org/packages/df/b3/00239b7a93d2f44dabce1c2b5579d275e83678d6699727ec43de427523ac/nvidia_nvtx-13.2.86-py3-none-win_amd64.whl", hash = "sha256:7f3f430a87bb1e2db3371832d21a5c1efcf77bef7cacfd772fd71649e121cd58", size = 142533, upload-time = "2026-07-16T10:03:02.777Z" },
+]
+
+[[package]]
+name = "oneccl"
+version = "2022.1.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "impi-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "intel-sycl-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/56/31/c0b03d6ed8cda5ad9a4de065e9e5da0eb1e8e5b5fa1b23a10d6f3a6ebed4/oneccl-2022.1.2-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:c87c28fcce5435b03b8f01f3e669ab3ec59718f28f9ab537403b49efe83f4c16", size = 84153939, upload-time = "2026-08-25T10:32:50.376Z" },
+]
+
+[[package]]
+name = "oneccl-devel"
+version = "2022.1.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "oneccl", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e9/6b/df3454051871ad3e3ff5bd9e00bf3004d76480c49c3a554f5c004927727f/oneccl_devel-2022.1.2-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:bdf97644da971fc112b6bd53d6e22e8ff032fb8f32442bb914e98727442c229d", size = 28861617, upload-time = "2026-08-25T10:32:59.717Z" },
+]
+
+[[package]]
+name = "onemkl-license"
+version = "2026.1.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e3/ef/8437c187319e779a76f4dbb468a1863d729297d79a1b5f44b10a58c96ec2/onemkl_license-2026.1.0-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:39fd829648af92c9e03c22ba228f07174d829aaa2fe3c5f6cd7073b8eb8a9805", size = 56161, upload-time = "2026-07-01T15:11:45.836Z" },
+    { url = "https://files.pythonhosted.org/packages/66/0d/82581d2048b5a01f3145fa48cc9c461f34443499420dcdaa6ecbb444ce4d/onemkl_license-2026.1.0-py2.py3-none-win_amd64.whl", hash = "sha256:425b599af279e6bc03e27319d75aa156ca7dd8645dbcd0c324ef894d3fae6be3", size = 56185, upload-time = "2026-07-01T15:13:49.098Z" },
+]
+
+[[package]]
+name = "onemkl-sycl-blas"
+version = "2026.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "dpcpp-cpp-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "intel-opencl-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "mkl", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d6/c5/94ce322721013c42578398846e57da4273d1f8e48ab1e49ad311a418d36e/onemkl_sycl_blas-2026.1.0-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:229dd19462b4a588c156ea73bce29feaf0e96434d797a9bae38a89694fc46493", size = 20658169, upload-time = "2026-07-01T15:11:48.683Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/f9/c39f81e686db4be90cb79e14ca5298772c8584de8afb5518aa2dd75abb6d/onemkl_sycl_blas-2026.1.0-py2.py3-none-win_amd64.whl", hash = "sha256:c4478971431ac022a1b8268655bdb8cc49c877c93e8700e68e18c8271be42993", size = 15924024, upload-time = "2026-07-01T15:14:38.589Z" },
+]
+
+[[package]]
+name = "onemkl-sycl-dft"
+version = "2026.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "dpcpp-cpp-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "intel-opencl-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "mkl", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/71/60/80d4fa8e4e100f290572cf99856e067195fb9d22a7f462b8e0993833c526/onemkl_sycl_dft-2026.1.0-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:71bd34f8c25b6869a440a01eadd2743151601bf2d011b01c11206ec81f6de80b", size = 6691008, upload-time = "2026-07-01T15:11:38.183Z" },
+    { url = "https://files.pythonhosted.org/packages/01/af/ea8b355642e61c0176d033f873917c707ff8fb7d8a66c51ef0c4ecd94cf9/onemkl_sycl_dft-2026.1.0-py2.py3-none-win_amd64.whl", hash = "sha256:f57ec87c2af23dbae00f94fd3941c2443beb5330c82eec8475d8c219b13e35bc", size = 5966913, upload-time = "2026-07-01T15:14:35.847Z" },
+]
+
+[[package]]
+name = "onemkl-sycl-lapack"
+version = "2026.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "dpcpp-cpp-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "intel-opencl-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "mkl", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "onemkl-sycl-blas", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0c/ee/9058fe036b82bc742adb6280574502da2a8c70364a945829579fd3dd8084/onemkl_sycl_lapack-2026.1.0-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:97ff3626f99463e50734a85034ed2ca765601b5c5d3b0560695da7aec0b4f629", size = 8436464, upload-time = "2026-07-01T15:11:43.165Z" },
+    { url = "https://files.pythonhosted.org/packages/1f/d1/46baabeb2e855d840dfb10e92a86f8a47299ee64f9325f7635bc8265d7a9/onemkl_sycl_lapack-2026.1.0-py2.py3-none-win_amd64.whl", hash = "sha256:e25599ff5a23439d52021ed2f29bf0450a5bfd77495084694032d0bd8c4188ba", size = 6463381, upload-time = "2026-07-01T15:14:33.205Z" },
+]
+
+[[package]]
+name = "onemkl-sycl-rng"
+version = "2026.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "dpcpp-cpp-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "intel-opencl-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "mkl", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f0/3c/4ee5d31e04539d1acd0a1acd3ddf722db570ac8c381d5bc2a9a197e31ca7/onemkl_sycl_rng-2026.1.0-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:6d24ee79da2d7fe38b99dfdf3c36e39f2dc796be0ab5c477a3e6d1c244ed5ccd", size = 23548890, upload-time = "2026-07-01T15:11:16.953Z" },
+    { url = "https://files.pythonhosted.org/packages/26/b5/bbbb459df6cfba8d4f9f034ec21478eef820c7377e3de46e4ac954ca21f8/onemkl_sycl_rng-2026.1.0-py2.py3-none-win_amd64.whl", hash = "sha256:fb5f168c5032777fa65022272d77e2c67ada06c4d89459a2d08cd0b2ad56c041", size = 15554363, upload-time = "2026-07-01T15:14:22.132Z" },
+]
+
+[[package]]
+name = "onemkl-sycl-sparse"
+version = "2026.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "dpcpp-cpp-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "intel-opencl-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "mkl", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "onemkl-sycl-blas", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/83/af/416bc19b3488129975a9bd1dbdb8bbe9340a49a802c1e24db6728e233359/onemkl_sycl_sparse-2026.1.0-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:50e6fe2cd901090d473fc572001cfa5c0d000719036745e3a4c95ea74b32f9cc", size = 21606748, upload-time = "2026-07-01T15:11:26.372Z" },
+    { url = "https://files.pythonhosted.org/packages/10/f3/71110f3ab8566fd1e7e7fdf85ca01d0c75fcd18e0b1d705fcc7f470df752/onemkl_sycl_sparse-2026.1.0-py2.py3-none-win_amd64.whl", hash = "sha256:b8ded2ac3a693089fa42e600b22ccd8a84c67017d2e32faf5a17272b564a1eed", size = 16432391, upload-time = "2026-07-01T15:14:25.575Z" },
 ]
 
 [[package]]
@@ -886,6 +1152,20 @@ dependencies = [
     { name = "sqlite-vec" },
 ]
 
+[package.optional-dependencies]
+cpu = [
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and extra == 'extra-12-policy-intel-cpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "torch", version = "2.16.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
+]
+cuda = [
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" } },
+]
+xpu = [
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "torch", version = "2.15.0+xpu", source = { registry = "https://download.pytorch.org/whl/xpu" }, marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "triton-xpu", marker = "sys_platform == 'linux'" },
+]
+
 [package.dev-dependencies]
 dev = [
     { name = "pytest" },
@@ -899,7 +1179,14 @@ requires-dist = [
     { name = "markdownify", specifier = ">=1.2.4" },
     { name = "sentence-transformers", specifier = ">=6.3.0" },
     { name = "sqlite-vec", specifier = ">=0.1.9" },
+    { name = "torch", marker = "sys_platform == 'linux' and extra == 'cpu'", specifier = ">=2.6.0", index = "https://download.pytorch.org/whl/cpu", conflict = { package = "policy-intel", extra = "cpu" } },
+    { name = "torch", marker = "sys_platform == 'linux' and extra == 'xpu'", specifier = "==2.15.0", index = "https://download.pytorch.org/whl/xpu", conflict = { package = "policy-intel", extra = "xpu" } },
+    { name = "torch", marker = "sys_platform != 'linux' and extra == 'cpu'", specifier = ">=2.6.0" },
+    { name = "torch", marker = "sys_platform != 'linux' and extra == 'xpu'", specifier = "==2.15.0" },
+    { name = "torch", marker = "extra == 'cuda'", specifier = ">=2.6.0" },
+    { name = "triton-xpu", marker = "sys_platform == 'linux' and extra == 'xpu'", specifier = "==3.9.0", index = "https://download.pytorch.org/whl/xpu", conflict = { package = "policy-intel", extra = "xpu" } },
 ]
+provides-extras = ["cpu", "xpu", "cuda"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -1013,6 +1300,15 @@ wheels = [
 ]
 
 [[package]]
+name = "pyelftools"
+version = "0.33"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/a3/11/767522582afab1b884d277de0e6e011640cb9d7292a38694b4b1a1df1ae8/pyelftools-0.33.tar.gz", hash = "sha256:660d82dcbeb8e83d1702bd97f223f761625da06111c0cc988eac6b8ab0c1b61f", size = 15068655, upload-time = "2026-05-29T12:56:22.553Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/46/2a/f9697576603dae937727827505a6126a066affb227034e77e6f9068910da/pyelftools-0.33-py3-none-any.whl", hash = "sha256:f215ad5f47d3f1373a21496a6c9e0707c622840d0622f23ff7ce08678b020036", size = 201178, upload-time = "2026-05-29T12:56:20.587Z" },
+]
+
+[[package]]
 name = "pygments"
 version = "2.21.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1026,7 +1322,7 @@ name = "pytest"
 version = "9.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "colorama", marker = "sys_platform == 'win32'" },
+    { name = "colorama", marker = "sys_platform == 'win32' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
     { name = "iniconfig" },
     { name = "packaging" },
     { name = "pluggy" },
@@ -1103,6 +1399,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/eb/d7/b00074526c27e4fb2076a4d8e749c9647b8124ca21b2429f9bb8d67e6db1/pyyaml-6.0.5-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:ac872f477d3bc86414a25276fa040f2845e90436b9d1ab1615a59e67435b88df", size = 846283, upload-time = "2026-12-15T00:32:37.545Z" },
     { url = "https://files.pythonhosted.org/packages/26/16/4ac78656daf5b8882e19d779e85039bc70869a01ef8d855f9c7caf9d0319/pyyaml-6.0.5-cp315-cp315t-win_amd64.whl", hash = "sha256:0ca525bb8f626a083c253ec7ce5ab1df26e9452055511fab49b936b080a012fd", size = 163718, upload-time = "2026-12-15T00:32:38.68Z" },
     { url = "https://files.pythonhosted.org/packages/bb/39/75ea031221bd3a4529c1004e500591678965377152abb2c6fd6a6d8cbf26/pyyaml-6.0.5-cp315-cp315t-win_arm64.whl", hash = "sha256:36eb9133875df9c67a76d2896f6ca8bfd02202e7b1b133ded8986c585e7a02a3", size = 157506, upload-time = "2026-12-15T00:32:39.681Z" },
+]
+
+[[package]]
+name = "pyzes"
+version = "0.1.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/3b/8e/13937881d765affa0d7194fe424cd8cccd848dfd0c8099c0814f57d44743/pyzes-0.1.3.tar.gz", hash = "sha256:e9c617096551beb2cec0cd8714ccc641c39ea3fe2ff41575234c218e9bd5f874", size = 33743, upload-time = "2026-10-13T14:39:07.247Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e3/96/90c5794cb26d046b3c0958551117ab7305cac9b61140f096d2289066269e/pyzes-0.1.3-py3-none-any.whl", hash = "sha256:61e3f45d85f97e11de5a6714d29f1813fe9454cd650a10f600eb61de6dbdc518", size = 31247, upload-time = "2026-10-13T14:39:06.271Z" },
 ]
 
 [[package]]
@@ -1346,7 +1651,9 @@ dependencies = [
     { name = "scikit-learn" },
     { name = "scipy" },
     { name = "tokenizers" },
-    { name = "torch" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' or extra == 'extra-12-policy-intel-cuda' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu')" },
+    { name = "torch", version = "2.15.0+xpu", source = { registry = "https://download.pytorch.org/whl/xpu" }, marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "torch", version = "2.16.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
     { name = "tqdm" },
     { name = "transformers" },
     { name = "typing-extensions" },
@@ -1408,6 +1715,27 @@ wheels = [
 ]
 
 [[package]]
+name = "tbb"
+version = "2023.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "tcmlib", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/25/0c/0266c71e3fa50a71db5ce8a1d0807863df3215c5f7b5fe7c98b257561138/tbb-2023.1.0-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:64ad35241c736a595498f5343abec8eaaa203e9fe0dbdbf4b86d37c5a3ab1d9c", size = 6840282, upload-time = "2026-07-01T15:10:33.348Z" },
+    { url = "https://files.pythonhosted.org/packages/ac/ff/168d3498762069b0cd2dff20ab34d53fa48a0a35ffd1965cf456c603f292/tbb-2023.1.0-py3-none-win_amd64.whl", hash = "sha256:27df1315202defc67a73800c667ba4fbd03cf8924f73949373d4a34d1443fca2", size = 428501, upload-time = "2026-07-01T15:12:55.771Z" },
+]
+
+[[package]]
+name = "tcmlib"
+version = "1.5.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/60/24/aa409bb20703acc70cf4d3bc620a55c789639c2995b2667fb44ae7236ec9/tcmlib-1.5.0-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:9d7c01cff35aae9bf5390b620680ebdf10a7d211c22d6488a27a029502e7d0aa", size = 2812669, upload-time = "2026-04-24T14:14:18.557Z" },
+    { url = "https://files.pythonhosted.org/packages/67/6d/9095c93326d0f8a5469ab22480d02795f24c08f1e7f383c73316ff106347/tcmlib-1.5.0-py2.py3-none-win_amd64.whl", hash = "sha256:f7b62787214083d490b39d7650f1e477eeacc875e7f86799feb9aa1fd34460d4", size = 366719, upload-time = "2026-04-24T14:09:45.977Z" },
+]
+
+[[package]]
 name = "threadpoolctl"
 version = "3.8.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1461,47 +1789,141 @@ wheels = [
 
 [[package]]
 name = "torch"
-version = "2.16.0"
+version = "2.15.0"
 source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "sys_platform != 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu'",
+    "extra != 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda' and extra != 'extra-12-policy-intel-xpu'",
+    "sys_platform != 'linux' and extra == 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-cuda' and extra != 'extra-12-policy-intel-xpu'",
+    "extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-cuda' and extra != 'extra-12-policy-intel-xpu'",
+]
 dependencies = [
-    { name = "cuda-bindings", marker = "python_full_version < '3.15' and sys_platform == 'linux'" },
-    { name = "cuda-toolkit", extra = ["cudart", "cufft", "cufile", "cupti", "cusparse", "nvjitlink", "nvrtc", "nvtx"], marker = "sys_platform == 'linux'" },
-    { name = "filelock" },
-    { name = "fsspec" },
-    { name = "jinja2" },
-    { name = "networkx" },
-    { name = "nvidia-cublas", marker = "sys_platform == 'linux'" },
-    { name = "nvidia-cudnn-cu13", marker = "sys_platform == 'linux'" },
-    { name = "nvidia-cusolver", marker = "sys_platform == 'linux'" },
-    { name = "nvidia-cusparselt-cu13", marker = "sys_platform == 'linux'" },
-    { name = "nvidia-nccl-cu13", marker = "sys_platform == 'linux'" },
-    { name = "nvidia-nvshmem-cu13", marker = "sys_platform == 'linux'" },
-    { name = "setuptools" },
-    { name = "sympy" },
-    { name = "triton", marker = "python_full_version < '3.16' and sys_platform == 'linux'" },
-    { name = "typing-extensions" },
+    { name = "cuda-bindings", marker = "(python_full_version < '3.15' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (python_full_version < '3.15' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (python_full_version >= '3.15' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "cuda-toolkit", extra = ["cublas", "cudart", "cufft", "cufile", "cupti", "cusolver", "cusparse", "nvjitlink", "nvrtc", "nvtx"], marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "filelock", marker = "sys_platform != 'linux' or extra == 'extra-12-policy-intel-cuda' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu')" },
+    { name = "fsspec", marker = "sys_platform != 'linux' or extra == 'extra-12-policy-intel-cuda' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu')" },
+    { name = "jinja2", marker = "sys_platform != 'linux' or extra == 'extra-12-policy-intel-cuda' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu')" },
+    { name = "networkx", marker = "sys_platform != 'linux' or extra == 'extra-12-policy-intel-cuda' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu')" },
+    { name = "nvidia-cudnn-cu13", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "nvidia-cusparselt-cu13", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "nvidia-nccl-cu13", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "nvidia-nvshmem-cu13", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "setuptools", marker = "sys_platform != 'linux' or extra == 'extra-12-policy-intel-cuda' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu')" },
+    { name = "sympy", marker = "sys_platform != 'linux' or extra == 'extra-12-policy-intel-cuda' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu')" },
+    { name = "triton", marker = "(python_full_version < '3.16' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-cuda') or (python_full_version < '3.16' and sys_platform == 'linux' and extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu') or (python_full_version >= '3.16' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "typing-extensions", marker = "sys_platform != 'linux' or extra == 'extra-12-policy-intel-cuda' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra != 'extra-12-policy-intel-cpu' and extra != 'extra-12-policy-intel-xpu')" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1a/6b/bc69aab401c012a055ac1665d78e499c230fdac7beff808000011415d1c7/torch-2.16.0-cp313-cp313-macosx_14_0_arm64.whl", hash = "sha256:a9f18cd6280485d3a16fb0dc83b3e9e07165281f39c1160e108976ceaae24758", size = 125014065, upload-time = "2026-12-17T15:30:48.198Z" },
-    { url = "https://files.pythonhosted.org/packages/bb/e0/6b2e76d991c94ac6233d6009bb4dbe398d5b321464b225dd1a42d7e88934/torch-2.16.0-cp313-cp313-manylinux_2_28_aarch64.whl", hash = "sha256:e215e7b669136d63e0b77780e24fe6f795dff79801540318de693495fa543617", size = 490826917, upload-time = "2026-12-17T15:31:08.885Z" },
-    { url = "https://files.pythonhosted.org/packages/5b/52/ffcc5e36579b49439ba6571fcb0242b30543d2960ab4c484fa978820a143/torch-2.16.0-cp313-cp313-manylinux_2_28_x86_64.whl", hash = "sha256:4c4330ee8de55bd59ba1eef3b77fa1c3d4c5c9599e0ab57c9d26276e9e30b85e", size = 547190759, upload-time = "2026-12-17T15:31:30.791Z" },
-    { url = "https://files.pythonhosted.org/packages/e0/42/e9c5d07579d37eb2a7a4b1ea269f571f033ce79f6c2a4a612dc0e0ce3ae5/torch-2.16.0-cp313-cp313-win_amd64.whl", hash = "sha256:5b0be389fe4e7054f5ac3ce6408ddf432e5929fd4f60ccd2cdc5850f43ebc13e", size = 132151731, upload-time = "2026-12-17T15:31:42.218Z" },
-    { url = "https://files.pythonhosted.org/packages/75/bf/532504e94181b2663b30d033b3dee194d1e14a6ee0f85a81e46d381a71bb/torch-2.16.0-cp314-cp314-macosx_14_0_arm64.whl", hash = "sha256:d2187bb66749b9d65c567b829badbd1188ebff1bbecdca4311c783394e765fc6", size = 125026775, upload-time = "2026-12-17T15:31:47.833Z" },
-    { url = "https://files.pythonhosted.org/packages/1f/a8/e9fe000b09b304c8e5cfa8f25535e1f868e7da6192203a167288eededb7f/torch-2.16.0-cp314-cp314-manylinux_2_28_aarch64.whl", hash = "sha256:9acb3dd09e3f2b15b4b0a780814bcb3ac9df8ffde2f7ec46db87fdbdcc395301", size = 490845126, upload-time = "2026-12-17T15:32:03.212Z" },
-    { url = "https://files.pythonhosted.org/packages/a2/06/731eb9999d69261995b2ad04ebf268271f1d8370982e4a1c5a1a283ff7c0/torch-2.16.0-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:9447de737887f91d9c4ed49c8ce8edb517181cbd4f287e23e12e93fae16b01cf", size = 547197991, upload-time = "2026-12-17T15:32:23.268Z" },
-    { url = "https://files.pythonhosted.org/packages/83/5d/44a927f48af7e6249d3fa8fa95552a087b20d3a474df69654fc4f08f4095/torch-2.16.0-cp314-cp314-win_amd64.whl", hash = "sha256:d8f398a2d4b724c632ae071c47617b8cffdaa7d5d5fd46a51f311e4cd3f1c8b7", size = 132149366, upload-time = "2026-12-17T15:32:35.881Z" },
-    { url = "https://files.pythonhosted.org/packages/af/68/86b37ed0b8ddeb2d8b63c1fb56959eecb9950282799bf09f2d7348a34926/torch-2.16.0-cp314-cp314t-macosx_14_0_arm64.whl", hash = "sha256:5e59e63181c935a0bb577d3ab829e748740ac2b83bd09c22f459445f7b397da3", size = 125356548, upload-time = "2026-12-17T15:32:41.98Z" },
-    { url = "https://files.pythonhosted.org/packages/e7/14/64a9e91c3adb4dbda395709f23ad663e527bf97684b87d0f9370c2110121/torch-2.16.0-cp314-cp314t-manylinux_2_28_aarch64.whl", hash = "sha256:834f53cc696522d28704872b7f5b9d3c3f9efd3006ad9325d8a328d56fe92318", size = 490810646, upload-time = "2026-12-17T15:32:55.8Z" },
-    { url = "https://files.pythonhosted.org/packages/11/93/807c1d184ab67b64249ccc62b61acc50b2cab6928a54ecf3e24c856dba2a/torch-2.16.0-cp314-cp314t-manylinux_2_28_x86_64.whl", hash = "sha256:7dfb51e0d3f47e6aca0fd8bba3050de82d8f39ffa7018e721fc10500dfb7b7cf", size = 547156981, upload-time = "2026-12-17T15:33:15.409Z" },
-    { url = "https://files.pythonhosted.org/packages/c2/8d/aac79dbc63448f906e814821e9629089263f8cc4c57c39c74411c6e83edd/torch-2.16.0-cp314-cp314t-win_amd64.whl", hash = "sha256:a6c4a191b76108e73335274afc89febe6ba728fac8d31396af531fc8c2e33fe0", size = 132447567, upload-time = "2026-12-17T15:33:26.441Z" },
-    { url = "https://files.pythonhosted.org/packages/17/38/2059c338f4c927351b0623b6a75043933d5b4df4153dc3ffd6958095972f/torch-2.16.0-cp315-cp315-macosx_14_0_arm64.whl", hash = "sha256:56342f9611826f0cc7120ce66c4b6aae5caec23bf67a35bf3b787473731ba6ac", size = 125024923, upload-time = "2026-12-17T15:33:32.409Z" },
-    { url = "https://files.pythonhosted.org/packages/91/64/a696b5e3188f0c4fb605f62b53d858e673f02151472d20a1bec793533504/torch-2.16.0-cp315-cp315-manylinux_2_28_aarch64.whl", hash = "sha256:bde52ca020eab0733c93d94d1a3cff4b6193288f4b4536fc6204486170d912c0", size = 490846535, upload-time = "2026-12-17T15:33:46.234Z" },
-    { url = "https://files.pythonhosted.org/packages/ce/c8/82e5e0340c998a438166f3daaa5e865c593cb6632623f06bba0ccf76bdf8/torch-2.16.0-cp315-cp315-manylinux_2_28_x86_64.whl", hash = "sha256:40e753f4dd3c83f6b7cc4576f579c33e90704a94773f8df5594e946aab322eda", size = 547198097, upload-time = "2026-12-17T15:34:07.035Z" },
-    { url = "https://files.pythonhosted.org/packages/4c/3b/8dad7526d065638683d32fb45bb9ef0c14a36cd71a26e6bc6a895fbe768f/torch-2.16.0-cp315-cp315-win_amd64.whl", hash = "sha256:0c0a04486a9f69773b6ad4cf6e0edd6a1776986f76b4f8e02cc6649b601d0b05", size = 132149789, upload-time = "2026-12-17T15:34:17.67Z" },
-    { url = "https://files.pythonhosted.org/packages/cd/dd/9efa479afb61db5c4de19d8d9d5b61e5fe53582351a40ebfbae2534c274b/torch-2.16.0-cp315-cp315t-macosx_14_0_arm64.whl", hash = "sha256:d111534326802ae39813c473a9894e77e50617d09b8fd65f04977c625c27d6e0", size = 125355276, upload-time = "2026-12-17T15:34:23.496Z" },
-    { url = "https://files.pythonhosted.org/packages/bd/af/75b0f2c4a2465736bc8d1e4474889f7ea8952d46068391b1d4d229f4f0d9/torch-2.16.0-cp315-cp315t-manylinux_2_28_aarch64.whl", hash = "sha256:76ccd105034ed379aac8c5ea1b83b5597a11e5e3db369e9bba55ffe02fbf0d56", size = 490031567, upload-time = "2026-12-17T15:34:34.788Z" },
-    { url = "https://files.pythonhosted.org/packages/61/b9/bf3187457ed4fed09636bf2b8433262a961662e0203d14461342e58be2b8/torch-2.16.0-cp315-cp315t-manylinux_2_28_x86_64.whl", hash = "sha256:68108c46d5c4bbbfb87c83857f67faabb0ec202500dcb3c2941116579c64b860", size = 546376488, upload-time = "2026-12-17T15:34:54.306Z" },
-    { url = "https://files.pythonhosted.org/packages/c7/71/c1e73e6058257d9f6e469c9fbb67c27cca6a6113a1e52ff2ec5b25182eba/torch-2.16.0-cp315-cp315t-win_amd64.whl", hash = "sha256:728e808548a9a0234ab502a685f99a1dad81813eab287eb9d0904be52f78f5c7", size = 132448094, upload-time = "2026-12-17T15:35:05.532Z" },
+    { url = "https://files.pythonhosted.org/packages/87/fa/efeb85d3ba1d8ef497664db5358ac72a7d1d0f1d8a8ad487cba89753f279/torch-2.15.0-cp313-cp313-macosx_14_0_arm64.whl", hash = "sha256:fbefd73b521d3c75c5a1d7c77056b2c6339b81468d14d4e33c55f525418a5855", size = 138556890, upload-time = "2026-10-28T15:16:45.195Z" },
+    { url = "https://files.pythonhosted.org/packages/16/e7/4d67a9c8aef527423510e21ecf6f6a6ce45946b0891c54b04bc5edc5a9e2/torch-2.15.0-cp313-cp313-manylinux_2_28_aarch64.whl", hash = "sha256:a46cf67c6b574311ecdc24364a5c3a694c60dd3619043f594cfebb8f0b283ea4", size = 483665057, upload-time = "2026-10-28T15:18:13.892Z" },
+    { url = "https://files.pythonhosted.org/packages/5a/23/70a1ae507f5ff94505c2c85bf20111020f7a19ecc6f5b36f6275c51b97d8/torch-2.15.0-cp313-cp313-manylinux_2_28_x86_64.whl", hash = "sha256:241fea2bac4ed8351307cd13eca5020fbe231f990891be299cf683897caebfbc", size = 539167086, upload-time = "2026-10-28T15:18:30.056Z" },
+    { url = "https://files.pythonhosted.org/packages/3d/6c/f26ed528d197859cf8a634bbfafc3bc136f5590b6620df179d1858a34fdc/torch-2.15.0-cp313-cp313-win_amd64.whl", hash = "sha256:e079089d36401261ebe145504309d0114fb9a00529eac4b33048221d2376a15c", size = 126736947, upload-time = "2026-10-28T15:17:36.768Z" },
+    { url = "https://files.pythonhosted.org/packages/8a/04/ff26bb464e61f83e0176deca01e72fffa779190bbb476011e89c45791589/torch-2.15.0-cp314-cp314-macosx_14_0_arm64.whl", hash = "sha256:0d2b2d9674fa0b9b3f50e83231aa6545a0b19e437a52f0af939a224faaa45515", size = 138575002, upload-time = "2026-10-28T15:17:58.526Z" },
+    { url = "https://files.pythonhosted.org/packages/2b/ce/81dd3a77ea2ff436b3401b8237ff6b960f0a7bec4075cfb09948b3a41880/torch-2.15.0-cp314-cp314-manylinux_2_28_aarch64.whl", hash = "sha256:59c3a521000ab76a11785276b3d56752e03ca2751658798a94c8f1032f93cf41", size = 483678906, upload-time = "2026-10-28T15:18:51.273Z" },
+    { url = "https://files.pythonhosted.org/packages/59/9b/e8e2f15272cf45fe00dd8a077a74ded59606a424f8ce754906b3fce04126/torch-2.15.0-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:1412c79b0338ea61fa31e74a59d74e412c56307e226d3c6e61ccd6d4613ffc3f", size = 539172352, upload-time = "2026-10-28T15:19:10.949Z" },
+    { url = "https://files.pythonhosted.org/packages/40/4e/e31abad54b00c940b33f8c6de724c7b1240fa6ba86acee3cbbf65a17a0f8/torch-2.15.0-cp314-cp314-win_amd64.whl", hash = "sha256:cf02d11e13819807389e172ecb8f400f6135969af860e2a9f677f67a011e6194", size = 126735321, upload-time = "2026-10-28T15:18:03.587Z" },
+    { url = "https://files.pythonhosted.org/packages/66/98/cad8d73df09e1517beeebd6090f00a0d1bdf762285a8082cf0f22a432e62/torch-2.15.0-cp314-cp314t-macosx_14_0_arm64.whl", hash = "sha256:628f54cb55a2363a5f14471a80c1b6efb63724449d2611ad2772fb5d4c42d19d", size = 138900111, upload-time = "2026-10-28T15:18:40.575Z" },
+    { url = "https://files.pythonhosted.org/packages/11/ff/6e4a6cb34ed2b112c7d3818a9249d99ca732e0de79ebff8a46d7ed762633/torch-2.15.0-cp314-cp314t-manylinux_2_28_aarch64.whl", hash = "sha256:2167ed5782ab62f41fb766b822ebea638c2ffcb72e8c3abdd3efc429bbe60a19", size = 483646483, upload-time = "2026-10-28T15:19:31.982Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/a7/9f76446e61b1306d2281d24aa5907b8ebdc3e1bfc8d9252f0ebe67aad2e6/torch-2.15.0-cp314-cp314t-manylinux_2_28_x86_64.whl", hash = "sha256:d0862b725d86a2795ff331f519fd332451ff75f2e7cff561673d61c44cef7155", size = 539145346, upload-time = "2026-10-28T15:19:57.293Z" },
+    { url = "https://files.pythonhosted.org/packages/4f/70/31911a8f46608a6c4fdc7744050a69168312984bed5ab7c8e18f4c9ad9d0/torch-2.15.0-cp314-cp314t-win_amd64.whl", hash = "sha256:4a906d0fa6dc9aa9a9b5f3b96437c8dfe661f855645b3f838c12fc5cf5cce562", size = 127025368, upload-time = "2026-10-28T15:19:00.808Z" },
+    { url = "https://files.pythonhosted.org/packages/99/34/c7ff06165cb09238e945aa2ae63b9186583a47a9880aacd349d37e521f08/torch-2.15.0-cp315-cp315-macosx_14_0_arm64.whl", hash = "sha256:06a686eb717cd3d1662363082820be45497318887c596d691af0af0c7649c8f0", size = 138573101, upload-time = "2026-10-28T15:19:21.942Z" },
+    { url = "https://files.pythonhosted.org/packages/af/e1/0bf3da42a8491c2917287da4b086480662c3c9affc856a5a992b38366339/torch-2.15.0-cp315-cp315-manylinux_2_28_aarch64.whl", hash = "sha256:eba5772cdce0f92a81d0f5c577ac571a4ee35e052ba7533c2d6dd860f0c5659f", size = 483684218, upload-time = "2026-10-28T15:20:13.353Z" },
+    { url = "https://files.pythonhosted.org/packages/5a/19/2cf22cae319810b3b488313c917ba7dd8566a4e849e0b8ed64599b414658/torch-2.15.0-cp315-cp315-manylinux_2_28_x86_64.whl", hash = "sha256:fbf74b432a5c1cac0824af3d482ecc64a0a8187a3d58cc6733efe349697daac4", size = 539172220, upload-time = "2026-10-28T15:20:33.793Z" },
+    { url = "https://files.pythonhosted.org/packages/14/37/003c96b78f95a0dc25368c371452ed01ea9d9b63d59120b8e970c93381f6/torch-2.15.0-cp315-cp315-win_amd64.whl", hash = "sha256:04597a77bbcc7a1a01e7b9efce78d258b18a7f31bcb190f4ee00360bff75e7f6", size = 126735953, upload-time = "2026-10-28T15:19:41.917Z" },
+    { url = "https://files.pythonhosted.org/packages/8b/e6/1df516e9d3c0a551e118d21a2a6cbc7c47cdb4a09b7cc363ad8e696c4744/torch-2.15.0-cp315-cp315t-macosx_14_0_arm64.whl", hash = "sha256:02ac0b22211c1984e5dc002d2e57fdbc13d32116537ea6ae1a0c9d07cafce0c9", size = 138897802, upload-time = "2026-10-28T15:19:46.702Z" },
+    { url = "https://files.pythonhosted.org/packages/22/6a/6425a3e8e3c9b251c1a1994295eaa2fbbb7211255e2b55f26d3eebae31ae/torch-2.15.0-cp315-cp315t-manylinux_2_28_aarch64.whl", hash = "sha256:ed708117f2f0162dbbd958dbd2654c16c99ad4c8ac14ccc4617dc76f029b8a8d", size = 482878055, upload-time = "2026-10-28T15:20:49.213Z" },
+    { url = "https://files.pythonhosted.org/packages/7f/a8/dec4f9c0e4c1c9403294a62d5647fc5e46d23348bbd25f8ff143e57364cd/torch-2.15.0-cp315-cp315t-manylinux_2_28_x86_64.whl", hash = "sha256:9024cbf347dce95759bcde1411ef59b7cdb9ef0a846f4f24f356a17f8cf16f7d", size = 538397035, upload-time = "2026-10-28T15:21:05.11Z" },
+    { url = "https://files.pythonhosted.org/packages/7b/64/1ad0107cec15706e4d972fcbfaa6b3da26734959109861a60902c922b50c/torch-2.15.0-cp315-cp315t-win_amd64.whl", hash = "sha256:c521a00891e92aba2f34717671c268acd0bde26444623efcceaeaf51c87b3b36", size = 127024483, upload-time = "2026-10-28T15:20:23.183Z" },
+]
+
+[[package]]
+name = "torch"
+version = "2.15.0+xpu"
+source = { registry = "https://download.pytorch.org/whl/xpu" }
+resolution-markers = [
+    "sys_platform == 'linux'",
+]
+dependencies = [
+    { name = "dpcpp-cpp-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "filelock", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "fsspec", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "impi-rt", marker = "(platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (platform_machine != 'x86_64' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "intel-cmplr-lib-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "intel-cmplr-lib-ur", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "intel-cmplr-lic-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "intel-opencl-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "intel-openmp", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "intel-pti", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "intel-sycl-rt", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "jinja2", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "mkl", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "networkx", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "oneccl", marker = "(platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (platform_machine != 'x86_64' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "oneccl-devel", marker = "(platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (platform_machine != 'x86_64' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "onemkl-license", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "onemkl-sycl-blas", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "onemkl-sycl-dft", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "onemkl-sycl-lapack", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "onemkl-sycl-rng", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "onemkl-sycl-sparse", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "pyzes", marker = "(platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (platform_machine != 'x86_64' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "setuptools", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "sympy", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "tbb", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "tcmlib", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "triton-xpu", marker = "(python_full_version < '3.16' and sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (python_full_version >= '3.16' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (sys_platform != 'linux' and extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "typing-extensions", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "umf", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+]
+wheels = [
+    { url = "https://download-r2.pytorch.org/whl/xpu/torch-2.15.0%2Bxpu-cp313-cp313-manylinux_2_28_x86_64.whl", hash = "sha256:44347b554ff6d200859d7f23656c15c48736837c542851ab5b18b2db7fef2586", upload-time = "2026-10-28T18:00:57Z" },
+    { url = "https://download-r2.pytorch.org/whl/xpu/torch-2.15.0%2Bxpu-cp313-cp313-win_amd64.whl", hash = "sha256:bb878319e82da2ebc7098bbbbb540f31fd2b4834cb465d2f65cb595267b61166", upload-time = "2026-10-28T18:01:37Z" },
+    { url = "https://download-r2.pytorch.org/whl/xpu/torch-2.15.0%2Bxpu-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:20466bb3a6c9742d98d306c760c604834211f308e05a1fa1143318c1bcd596db", upload-time = "2026-10-28T18:02:16Z" },
+    { url = "https://download-r2.pytorch.org/whl/xpu/torch-2.15.0%2Bxpu-cp314-cp314-win_amd64.whl", hash = "sha256:1107461b7b86c8fb641792a863c7600b64866450661a334036799c4f11834521", upload-time = "2026-10-28T18:03:02Z" },
+    { url = "https://download-r2.pytorch.org/whl/xpu/torch-2.15.0%2Bxpu-cp314-cp314t-manylinux_2_28_x86_64.whl", hash = "sha256:18988a7744cd8126c4da7dd8bee30d6c99e6433540d66103ec158e9ee47d0ead", upload-time = "2026-10-28T18:03:43Z" },
+    { url = "https://download-r2.pytorch.org/whl/xpu/torch-2.15.0%2Bxpu-cp314-cp314t-win_amd64.whl", hash = "sha256:dc64841fffe57f0a3c3b658c17ddb3266ea51829dcce27d9796ed3cb2e49282e", upload-time = "2026-10-28T18:04:25Z" },
+    { url = "https://download-r2.pytorch.org/whl/xpu/torch-2.15.0%2Bxpu-cp315-cp315-manylinux_2_28_x86_64.whl", hash = "sha256:402bfd4b0bdcc7ca4e56a74562aed220eea8754dba8a5b5e5b1fc6214b69706c", upload-time = "2026-10-28T18:05:08Z" },
+    { url = "https://download-r2.pytorch.org/whl/xpu/torch-2.15.0%2Bxpu-cp315-cp315-win_amd64.whl", hash = "sha256:123135368c5f4e2aaa4e87c26f67d6844b446e88a371de2fc9917486cc6ad6e9", upload-time = "2026-10-28T18:05:53Z" },
+    { url = "https://download-r2.pytorch.org/whl/xpu/torch-2.15.0%2Bxpu-cp315-cp315t-manylinux_2_28_x86_64.whl", hash = "sha256:bce990cb4403803098011d8ce79f352181fffa283cfc4d587f98603dc41683b8", upload-time = "2026-10-28T18:06:36Z" },
+    { url = "https://download-r2.pytorch.org/whl/xpu/torch-2.15.0%2Bxpu-cp315-cp315t-win_amd64.whl", hash = "sha256:ad293f17b1491692f215720173133bc90cfee044d47bb4abcc55caf6c039cc18", upload-time = "2026-10-28T18:07:18Z" },
+]
+
+[[package]]
+name = "torch"
+version = "2.16.0+cpu"
+source = { registry = "https://download.pytorch.org/whl/cpu" }
+resolution-markers = [
+    "sys_platform == 'linux'",
+]
+dependencies = [
+    { name = "filelock", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "fsspec", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "jinja2", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "networkx", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "setuptools", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "sympy", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
+    { name = "typing-extensions", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-cpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
+]
+wheels = [
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp313-cp313-linux_s390x.whl", hash = "sha256:5191d39a162f71c757ca23d3774512848b3ec84f63a38fee8fb7bdd3b01b1f23", upload-time = "2026-12-16T14:42:41Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp313-cp313-manylinux_2_28_aarch64.whl", hash = "sha256:27964b900af9d6ef46fef0f88d33539d81eefb1c01baab9b0b5cb7f93f122d96", upload-time = "2026-12-16T14:42:50Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp313-cp313-manylinux_2_28_x86_64.whl", hash = "sha256:fc57e4c0ab24a187090e631e778c9519cdd3ed2ebf8950444e3daa8648ee2595", upload-time = "2026-12-16T14:42:59Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp313-cp313-win_amd64.whl", hash = "sha256:ab73394017443d418755507c4a14558c4e3f8814ca15595448c4a75249cf9a30", upload-time = "2026-12-16T14:43:07Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp313-cp313-win_arm64.whl", hash = "sha256:7dd520f8c557d0924f881777984befdd9edc1b553fb323a8d51d6f4004ac6a4c", upload-time = "2026-12-16T14:43:11Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp314-cp314-linux_s390x.whl", hash = "sha256:b5a278019c253013e554a1b39749e0777c0607684a2734501906b671b4adb5b3", upload-time = "2026-12-16T14:43:16Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp314-cp314-manylinux_2_28_aarch64.whl", hash = "sha256:ff0b448062684d18dbe56ef1319f9e55d32b3a86ade27a6e9faf71f9aec4c1de", upload-time = "2026-12-16T14:43:24Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:829879eec072385f61e5bd371a2e55fd8e6e23068e58eb6562ea5c933a3fd47e", upload-time = "2026-12-16T14:43:33Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp314-cp314-win_amd64.whl", hash = "sha256:9f6367139829bbc793ad814c86b9c40b57770ebc2922039e5a98a870ac589ba1", upload-time = "2026-12-16T14:43:41Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp314-cp314t-linux_s390x.whl", hash = "sha256:85ee88b71fb4d4ea9e7d53289b741cb6a7b55a12ceff852122a91adcbea228ff", upload-time = "2026-12-16T14:43:48Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp314-cp314t-manylinux_2_28_aarch64.whl", hash = "sha256:82e0f98c2198fa8d990853f7c7221ca30c7ff764221d3b68329c6b8aff088a17", upload-time = "2026-12-16T14:43:55Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp314-cp314t-manylinux_2_28_x86_64.whl", hash = "sha256:3a59926c1cc0cb84237056029925db137c1ce586d87e982f6a5d379fe4e6b8e5", upload-time = "2026-12-16T14:44:04Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp314-cp314t-win_amd64.whl", hash = "sha256:27ca9649527851133795d4c59ee0ad0124bdbd71b945772ccbe94f9527654d7a", upload-time = "2026-12-16T14:44:12Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp315-cp315-manylinux_2_28_aarch64.whl", hash = "sha256:7be3ae781359c891b7a4c9566c0e623de8bc6d98817e67a8a0dfc2a39a7cd000", upload-time = "2026-12-16T14:44:19Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp315-cp315-manylinux_2_28_x86_64.whl", hash = "sha256:c04dcb9e8ec0660a8f71424c22969d3ac023a5f0e216d085aef4d4f80f139b9c", upload-time = "2026-12-16T14:44:28Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp315-cp315-win_amd64.whl", hash = "sha256:877efe513f9b262c04ce58be578d597ddbb90f8777d2ba7489cee4653040ca6f", upload-time = "2026-12-16T14:44:36Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp315-cp315t-manylinux_2_28_aarch64.whl", hash = "sha256:4183c7b3615cb6e9819af2d8180a3a685acb4c4c156d5e9181441172be84976b", upload-time = "2026-12-16T14:44:42Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp315-cp315t-manylinux_2_28_x86_64.whl", hash = "sha256:3f8df00ad9012a93dbf88a063a11a49b36050ab6c4739621e0ea7436e7e4eabe", upload-time = "2026-12-16T14:44:51Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp315-cp315t-win_amd64.whl", hash = "sha256:fc6a184f7e39c7e06755d4a41947cd355207e9d604f8176c75def760c3cd431a", upload-time = "2026-12-16T14:44:59Z" },
 ]
 
 [[package]]
@@ -1509,7 +1931,7 @@ name = "tqdm"
 version = "4.70.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "colorama", marker = "sys_platform == 'win32'" },
+    { name = "colorama", marker = "sys_platform == 'win32' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/68/5d/76f17d96e65e5f163a14e16be5e52e6b86aab549c9fd36a016e731256081/tqdm-4.70.2.tar.gz", hash = "sha256:ade66c02b42aad5b97ae4ac56d6a3811e1bba404be081ae325e95d510f39079c", size = 167685, upload-time = "2026-12-15T20:49:40.688Z" }
 wheels = [
@@ -1551,6 +1973,26 @@ wheels = [
 ]
 
 [[package]]
+name = "triton-xpu"
+version = "3.9.0"
+source = { registry = "https://download.pytorch.org/whl/xpu" }
+dependencies = [
+    { name = "pyelftools", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+]
+wheels = [
+    { url = "https://download-r2.pytorch.org/whl/triton_xpu-3.9.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:9111947061f26eae582becc075e7d2c6c8f7895fabe0dfd506a03a50a6af1dc7", upload-time = "2026-10-28T11:50:28Z" },
+    { url = "https://download-r2.pytorch.org/whl/triton_xpu-3.9.0-cp313-cp313-win_amd64.whl", hash = "sha256:d59ebd92cdd1c16495ba654560f5203ddcfb21972bc098b36974d7fe89370041", upload-time = "2026-10-28T11:50:43Z" },
+    { url = "https://download-r2.pytorch.org/whl/triton_xpu-3.9.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:0a82fb54b0e899de3908e63521bd4beb9f8237a78e541739e0aa955d7e4b9aa6", upload-time = "2026-10-28T11:50:56Z" },
+    { url = "https://download-r2.pytorch.org/whl/triton_xpu-3.9.0-cp314-cp314-win_amd64.whl", hash = "sha256:2ef68477f924d9debabb3b33f58f4162aafcc8ba5749abbbdb87086b27d78256", upload-time = "2026-10-28T11:51:11Z" },
+    { url = "https://download-r2.pytorch.org/whl/triton_xpu-3.9.0-cp314-cp314t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:e0c92dd1932dad479d9ceffb050b025164d73cbc5914259e94fc678ce3c45ebb", upload-time = "2026-10-28T11:51:25Z" },
+    { url = "https://download-r2.pytorch.org/whl/triton_xpu-3.9.0-cp314-cp314t-win_amd64.whl", hash = "sha256:4ab2bef657da80d4e4c3dbfa2bd0a0fe6c4d5296d099064a5e8e1ef70ba32144", upload-time = "2026-10-28T11:51:40Z" },
+    { url = "https://download-r2.pytorch.org/whl/triton_xpu-3.9.0-cp315-cp315-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:f32fa285d8b225d4973e2c30640ade280f148450e498458769f6b274961f1978", upload-time = "2026-10-28T11:51:55Z" },
+    { url = "https://download-r2.pytorch.org/whl/triton_xpu-3.9.0-cp315-cp315-win_amd64.whl", hash = "sha256:36cdcbc9e8d2273230e1ab420d068df78a7da5ad578077c4323c71ca8996703c", upload-time = "2026-10-28T11:52:11Z" },
+    { url = "https://download-r2.pytorch.org/whl/triton_xpu-3.9.0-cp315-cp315t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:b434bb3c5220a13f08c199c044ae7caf6d243ffef8d0c1fd5168060a57c7e5d7", upload-time = "2026-10-28T11:52:25Z" },
+    { url = "https://download-r2.pytorch.org/whl/triton_xpu-3.9.0-cp315-cp315t-win_amd64.whl", hash = "sha256:ebe19bc34c347975930de62e1bff89ceab5896addd8770d43e7313e195c80f8f", upload-time = "2026-10-28T11:52:40Z" },
+]
+
+[[package]]
 name = "truststore"
 version = "0.10.5"
 source = { registry = "https://pypi.org/simple" }
@@ -1565,7 +2007,7 @@ version = "0.29.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-doc" },
-    { name = "colorama", marker = "sys_platform == 'win32'" },
+    { name = "colorama", marker = "sys_platform == 'win32' or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu')" },
     { name = "pydantic" },
     { name = "rich" },
     { name = "shellingham" },
@@ -1594,4 +2036,16 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/ff/50/0195198eb1d75bab716bb0a813abea4cc394bfa17a92a189f021a34859af/typing_inspection-0.4.5.tar.gz", hash = "sha256:7f16c411e7930dc79596d42ab44672a3fe5f60eb34b781a1647e7872363120c7", size = 81194, upload-time = "2026-11-04T14:13:23.774Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/de/0c/ea2544850a7c135e15033a5c7a8e7211136184b7ae63e2239d557c2b3019/typing_inspection-0.4.5-py3-none-any.whl", hash = "sha256:bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39", size = 14874, upload-time = "2026-11-04T14:13:22.616Z" },
+]
+
+[[package]]
+name = "umf"
+version = "1.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "tcmlib", marker = "(sys_platform == 'linux' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cuda' and extra == 'extra-12-policy-intel-xpu') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-cuda') or (extra == 'extra-12-policy-intel-cpu' and extra == 'extra-12-policy-intel-xpu')" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c4/72/2e0182f4e6a727a15d0a8a99a82182a4f5bdec1a4f5767acfd2abdc72070/umf-1.1.0-py2.py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:567152c5ee6b8e16cc56b29a8a9a6b918de1febf89877f71ea2e8247ef39fc32", size = 424455, upload-time = "2026-04-24T14:13:51.436Z" },
+    { url = "https://files.pythonhosted.org/packages/2d/43/d89fee46bed22a461714a8786b833a89bff2f0a5e058b02eed3be842752e/umf-1.1.0-py2.py3-none-win_amd64.whl", hash = "sha256:a8c5ff84901fe6348715b6c1c85de4d195a6c69185d99ce4ebf7449b5d04011c", size = 289901, upload-time = "2026-04-24T14:08:31.647Z" },
 ]
