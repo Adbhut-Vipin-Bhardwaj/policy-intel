@@ -17,6 +17,8 @@ DEFAULT_EVAL_DB = Path("data/eval_snapshot.db")
 _DOC_CITATION_RE = re.compile(r"\[DOC:(\d+)\]")
 
 RetrieveFn = Callable[[str, int], list[dict[str, Any]]]
+AgentFn = Callable[[str], dict[str, Any]]
+JudgeFn = Callable[..., dict[str, Any]]
 
 
 def load_and_resolve_eval_samples(
@@ -176,4 +178,165 @@ def extract_retrieved_context(tool_calls: list[dict[str, Any]]) -> str:
             )
 
     return "\n\n---\n\n".join(blocks)
+
+
+def _rate_excluding_none(values: list[bool | None]) -> tuple[float | None, int, int]:
+    """Return (rate, passed, judged_count), ignoring None entries from judge errors."""
+    valid = [v for v in values if v is not None]
+    if not valid:
+        return None, 0, 0
+    passed = sum(1 for v in valid if v)
+    return passed / len(valid), passed, len(valid)
+
+
+def eval_agent(
+    eval_samples: list[dict[str, Any]],
+    agent_fn: AgentFn,
+    judge_fn: JudgeFn,
+    *,
+    name: str = "agent",
+) -> dict[str, Any]:
+    """Run end-to-end agent eval with citation recall, faithfulness, correctness, and refusal checks."""
+    per_sample: list[dict[str, Any]] = []
+
+    for eval_sample in eval_samples:
+        question = eval_sample["question"]
+        answerable = bool(eval_sample.get("answerable"))
+        expected_ids = set(eval_sample.get("expected_doc_ids") or [])
+
+        t0 = time.perf_counter()
+        agent_out = agent_fn(question)
+        latency_ms = (time.perf_counter() - t0) * 1000.0
+
+        answer = str(agent_out.get("answer") or "")
+        steps = int(agent_out.get("steps") or 0)
+        tool_calls = agent_out.get("tool_calls") or []
+
+        cited_ids = extract_cited_doc_ids(answer)
+        context = extract_retrieved_context(tool_calls)
+
+        citation_recall: float | None = None
+        if answerable and expected_ids:
+            citation_recall = len(expected_ids.intersection(cited_ids)) / len(expected_ids)
+
+        verdict = judge_fn(
+            question=question,
+            answer=answer,
+            context=context,
+            expected_answer_hint=str(eval_sample.get("expected_answer_hint") or ""),
+            answerable=answerable,
+        )
+
+        per_sample.append(
+            {
+                "id": eval_sample["id"],
+                "answerable": answerable,
+                "steps": steps,
+                "latency_ms": latency_ms,
+                "citation_recall": citation_recall,
+                "expected_doc_ids": sorted(expected_ids),
+                "cited_doc_ids": sorted(cited_ids),
+                "faithful": verdict.get("faithful") if answerable else None,
+                "correct": verdict.get("correct") if answerable else None,
+                "refused": verdict.get("refused") if not answerable else None,
+                "reason": str(verdict.get("reason") or ""),
+                "judge_error": verdict.get("error"),
+            }
+        )
+
+    answerable_samples = [r for r in per_sample if r["answerable"]]
+    unanswerable_samples = [r for r in per_sample if not r["answerable"]]
+    citation_scores = [
+        r["citation_recall"] for r in answerable_samples if r["citation_recall"] is not None
+    ]
+
+    faithfulness_rate, faithfulness_ok, faithfulness_count = _rate_excluding_none(
+        [r["faithful"] for r in answerable_samples]
+    )
+    correctness_rate, correctness_ok, correctness_count = _rate_excluding_none(
+        [r["correct"] for r in answerable_samples]
+    )
+    refusal_rate, refusal_ok, refusal_count = _rate_excluding_none(
+        [r["refused"] for r in unanswerable_samples]
+    )
+    judge_errors = sum(1 for r in per_sample if r["judge_error"] is not None)
+    total = len(per_sample)
+
+    return {
+        "name": name,
+        "num_samples": total,
+        "num_answerable": len(answerable_samples),
+        "num_unanswerable": len(unanswerable_samples),
+        "citation_recall": sum(citation_scores) / len(citation_scores) if citation_scores else None,
+        "faithfulness": faithfulness_rate,
+        "faithfulness_counts": (faithfulness_ok, faithfulness_count),
+        "correctness": correctness_rate,
+        "correctness_counts": (correctness_ok, correctness_count),
+        "refusal_accuracy": refusal_rate,
+        "refusal_counts": (refusal_ok, refusal_count),
+        "judge_errors": judge_errors,
+        "avg_steps": sum(r["steps"] for r in per_sample) / total if total else 0.0,
+        "avg_latency_ms": sum(r["latency_ms"] for r in per_sample) / total if total else 0.0,
+        "per_sample": per_sample,
+    }
+
+
+def _fmt_ratio(rate: float | None, counts: tuple[int, int]) -> str:
+    if rate is None:
+        return "n/a"
+    return f"{rate:.3f} ({counts[0]}/{counts[1]})"
+
+
+def format_agent_summary(
+    stats: dict[str, Any],
+    db_path: Path,
+    missing_refs: list[tuple[str, str, str]],
+    result: dict[str, Any],
+) -> str:
+    """Format corpus stats, end-to-end agent metrics, and failing sample diagnostics."""
+    lines = [
+        f"DB: {db_path} | docs={stats['doc_count']} "
+        f"| range={stats['min_published_at']}..{stats['max_published_at']} "
+        f"| missing_expected={len(missing_refs)}",
+    ]
+    if missing_refs:
+        for sid, src, ext in missing_refs:
+            lines.append(f"  WARNING: {sid} missing doc {src}:{ext}")
+
+    cit = f"{result['citation_recall']:.3f}" if result["citation_recall"] is not None else "n/a"
+    lines.extend(
+        [
+            "",
+            f"Agent Eval: {result['name']} "
+            f"(total={result['num_samples']}, answerable={result['num_answerable']}, "
+            f"unanswerable={result['num_unanswerable']}, judge_errors={result['judge_errors']})",
+            "-" * 70,
+            f"  Citation Recall : {cit}",
+            f"  Faithfulness    : {_fmt_ratio(result['faithfulness'], result['faithfulness_counts'])}",
+            f"  Correctness     : {_fmt_ratio(result['correctness'], result['correctness_counts'])}",
+            f"  Refusal Acc.    : {_fmt_ratio(result['refusal_accuracy'], result['refusal_counts'])}",
+            f"  Avg Steps       : {result['avg_steps']:.2f}",
+            f"  Avg Latency (ms): {result['avg_latency_ms']:.1f}",
+        ]
+    )
+
+    issues = [
+        r
+        for r in result["per_sample"]
+        if r["judge_error"] is not None
+        or (r["answerable"] and (r["faithful"] is False or r["correct"] is False))
+        or (not r["answerable"] and r["refused"] is False)
+        or (r["citation_recall"] is not None and r["citation_recall"] < 1.0)
+    ]
+    if issues:
+        lines.append("")
+        lines.append("Issues:")
+        for r in issues:
+            lines.append(
+                f"  {r['id']} | ans={r['answerable']} | cit={r['citation_recall']} "
+                f"| faithful={r['faithful']} | correct={r['correct']} | refused={r['refused']} "
+                f"| {r['reason']}"
+            )
+
+    return "\n".join(lines)
 
