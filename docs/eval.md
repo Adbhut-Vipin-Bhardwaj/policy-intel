@@ -167,3 +167,18 @@ Local runs (gitignored): `data/eval_runs/20261226T185805Z_both/` (Iteration 2), 
 | Judge Tokens (avg / sum) | `2462.5` / `36938` |   `2535.5` / `38033`    |   `2535.3` / `38029`    |
 
 > **Next honesty check:** This 15-sample set is now saturated (`100%`) — adding harder paraphrase, multi-hop, and date-range queries will keep the eval informative as the project grows.
+
+---
+
+## XPU Embedding Latency Check (`6ad1976`, `git_dirty: false`)
+
+Local run (gitignored): `data/eval_runs/20261226T223909Z_both/` on Intel Arc Graphics (`device=xpu`, `torch==2.15.0+xpu`).
+
+| Strategy      | Recall@5 |  Hit@5  |   MRR   | CPU Avg ms | XPU Avg ms  |
+| ------------- | :------: | :-----: | :-----: | :--------: | :---------: |
+| `vector_only` | `0.833`  | `0.833` | `0.750` |  `233.8`   | **`113.0`** |
+| `bm25_only`   | `1.000`  | `1.000` | `0.958` |   `1.6`    |    `2.1`    |
+| `hybrid_rrf`  | `1.000`  | `1.000` | `0.917` |  `235.8`   | **`91.3`**  |
+
+- Stored CPU embeddings matched fresh XPU embeddings to `cos = 1.00000000` (and `max_abs_diff <= 4.8e-7`) — no re-embedding needed.
+- Agent eval held **`1.000`** across Citation Recall, Faithfulness (`12/12`), Correctness (`12/12`), and Refusal Accuracy (`3/3`), with `judge_errors=0` and `issues: []`.
