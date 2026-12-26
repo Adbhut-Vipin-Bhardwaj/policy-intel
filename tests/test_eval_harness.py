@@ -63,6 +63,7 @@ def test_eval_retrieval_dedupes_chunks_and_computes_metrics() -> None:
 
 def test_extract_cited_doc_ids_and_context_skips_errors() -> None:
     assert extract_cited_doc_ids("Claim [DOC:12] and [DOC:5] plus [DOC:12].") == {5, 12}
+    assert extract_cited_doc_ids("Grouped [DOC:63, DOC:38] and [DOC:7, 8].") == {7, 8, 38, 63}
 
     tool_calls = [
         {"name": "search_releases", "result": {"error": "bad args"}},

@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from policy_intel.agent.tools import get_full_release, search_releases
+from policy_intel.agent.tools import calculate, dispatch_tool, get_full_release, search_releases
 from policy_intel.config import EMBEDDING_DIM
 from policy_intel.storage.db import get_connection, init_db, replace_document_chunks, upsert_document
 
@@ -124,4 +124,14 @@ def test_get_full_release_handles_missing_and_invalid_ids(tmp_path: Path) -> Non
         assert get_full_release(9999, conn=conn) is None
         assert get_full_release(0, conn=conn) is None
         assert get_full_release(-5, conn=conn) is None
+
+
+def test_calculate_supports_indian_commas_and_blocks_unsafe_syntax() -> None:
+    res = calculate("2,01,31,892 + 1,38,10,570 + 39,81,123")
+    assert res["result"] == 37923585
+    assert calculate("(100 - 20) / 4")["result"] == 20.0
+    assert "error" in calculate("__import__('os').system('echo nope')")
+    assert "error" in calculate("9 ** 999999")
+    assert "error" in calculate("1 / 0")
+    assert "error" in dispatch_tool("calculate", {"expression": 123})
 

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import ast
 from collections.abc import Callable
+import operator
 from pathlib import Path
 import sqlite3
 from typing import Any
@@ -11,6 +13,48 @@ from policy_intel.config import DB_PATH, DEFAULT_TOP_K
 from policy_intel.retrieval.embedder import embed_query
 from policy_intel.retrieval.search import search_chunks
 from policy_intel.storage.db import get_connection, get_document_by_id
+
+_BIN_OPS: dict[type[ast.operator], Callable[[float, float], float]] = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.FloorDiv: operator.floordiv,
+    ast.Mod: operator.mod,
+}
+_UNARY_OPS: dict[type[ast.unaryop], Callable[[float], float]] = {
+    ast.UAdd: operator.pos,
+    ast.USub: operator.neg,
+}
+
+
+def _eval_ast_node(node: ast.AST) -> int | float:
+    if isinstance(node, ast.Expression):
+        return _eval_ast_node(node.body)
+    if (
+        isinstance(node, ast.Constant)
+        and isinstance(node.value, (int, float))
+        and not isinstance(node.value, bool)
+    ):
+        return node.value
+    if isinstance(node, ast.UnaryOp) and type(node.op) in _UNARY_OPS:
+        return _UNARY_OPS[type(node.op)](_eval_ast_node(node.operand))
+    if isinstance(node, ast.BinOp) and type(node.op) in _BIN_OPS:
+        return _BIN_OPS[type(node.op)](_eval_ast_node(node.left), _eval_ast_node(node.right))
+    raise ValueError(f"Unsupported expression syntax: {type(node).__name__}")
+
+
+def calculate(expression: str) -> dict[str, Any]:
+    """Safely evaluate basic arithmetic without eval(); strips commas from formatted numbers."""
+    cleaned = expression.replace(",", "").strip()
+    if not cleaned:
+        return {"error": "expression must not be empty"}
+    try:
+        tree = ast.parse(cleaned, mode="eval")
+        result = _eval_ast_node(tree)
+    except (SyntaxError, ValueError, ZeroDivisionError) as exc:
+        return {"error": f"Invalid expression: {exc}"}
+    return {"expression": expression, "result": result}
 
 
 def search_releases(
@@ -133,6 +177,27 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "calculate",
+            "description": (
+                "Evaluate basic arithmetic (+, -, *, /, //, %, parentheses). "
+                "Always use this tool for sums, differences, percentages, or averages "
+                "instead of mental math."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "expression": {
+                        "type": "string",
+                        "description": "Arithmetic expression, e.g. '1,25,000 + 45,500'.",
+                    },
+                },
+                "required": ["expression"],
+            },
+        },
+    },
 ]
 
 
@@ -170,5 +235,10 @@ def dispatch_tool(
         doc = get_full_release(raw_id, conn=conn, db_path=db_path)
         return doc if doc is not None else {"error": f"Document {raw_id} not found"}
 
-    return {"error": f"Unknown tool: {name}"}
+    if name == "calculate":
+        expr = arguments.get("expression")
+        if not isinstance(expr, str):
+            return {"error": "expression must be a string"}
+        return calculate(expr)
 
+    return {"error": f"Unknown tool: {name}"}

@@ -19,7 +19,8 @@ DEFAULT_GOLDEN_PATH = Path("src/policy_intel/eval/golden_set.json")
 DEFAULT_EVAL_DB = Path("data/eval_snapshot.db")
 
 logger = logging.getLogger(__name__)
-_DOC_CITATION_RE = re.compile(r"\[DOC:(\d+)\]")
+_DOC_CITATION_RE = re.compile(r"\[((?:DOC:\d+)(?:\s*,\s*(?:DOC:)?\d+)*)\]")
+_INT_RE = re.compile(r"\d+")
 
 RetrieveFn = Callable[[str, int], list[dict[str, Any]]]
 AgentFn = Callable[[str], dict[str, Any]]
@@ -156,8 +157,14 @@ def format_retrieval_summary(
 
 
 def extract_cited_doc_ids(answer: str) -> set[int]:
-    """Extract unique integer document IDs cited as [DOC:<id>] in an agent answer."""
-    return {int(match) for match in _DOC_CITATION_RE.findall(answer or "")}
+    """
+    Extract unique integer document IDs from [DOC:12]
+    or grouped tags like [DOC:63, DOC:38] or [DOC:7, 8].
+    """
+    ids: set[int] = set()
+    for group in _DOC_CITATION_RE.findall(answer or ""):
+        ids.update(int(num) for num in _INT_RE.findall(group))
+    return ids
 
 
 def extract_retrieved_context(tool_calls: list[dict[str, Any]]) -> str:

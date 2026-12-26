@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
+from datetime import datetime, timezone
 import json
 import logging
 from pathlib import Path
@@ -19,6 +20,12 @@ logger = logging.getLogger(__name__)
 SYSTEM_PROMPT = (
     Path(__file__).with_name("system_prompt.md").read_text(encoding="utf-8").strip()
 )
+
+
+def _build_user_prompt(question: str) -> str:
+    """Prefix user question with today's UTC date while keeping the system prompt cacheable."""
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return f"<context>\nToday's date (UTC): {today}\n</context>\n\n{question}"
 
 
 def _parse_tool_arguments(raw_args: str | dict[str, Any] | None) -> tuple[dict[str, Any] | None, str | None]:
@@ -47,7 +54,7 @@ def run_agent(
     """Run a bounded ReAct tool-calling loop and return answer, trace, and token usage."""
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": question},
+        {"role": "user", "content": _build_user_prompt(question)},
     ]
     trace: list[dict[str, Any]] = []
     total_usage = TokenUsage()
@@ -127,7 +134,7 @@ def run_agent_stream(
     """Run the ReAct loop and yield token, tool_call, and done events."""
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": question},
+        {"role": "user", "content": _build_user_prompt(question)},
     ]
     trace: list[dict[str, Any]] = []
 
