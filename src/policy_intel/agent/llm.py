@@ -15,6 +15,7 @@ from policy_intel.config import (
     LLM_API_KEY,
     LLM_BASE_URL,
     LLM_MODEL,
+    LLM_TEMPERATURE,
     LLM_TIMEOUT_SECONDS,
     MAX_RETRIES,
     RETRY_BASE_DELAY_SECONDS,
@@ -62,6 +63,7 @@ def chat_completion(
     *,
     tools: list[dict[str, Any]] | None = None,
     model: str = LLM_MODEL,
+    temperature: float | None = LLM_TEMPERATURE,
     base_url: str = LLM_BASE_URL,
     api_key: str = LLM_API_KEY,
     timeout: float = LLM_TIMEOUT_SECONDS,
@@ -79,6 +81,8 @@ def chat_completion(
         "model": model,
         "messages": messages,
     }
+    if temperature is not None:
+        payload["temperature"] = temperature
     if tools:
         payload["tools"] = tools
 

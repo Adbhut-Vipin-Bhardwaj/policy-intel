@@ -83,7 +83,7 @@ def test_extract_cited_doc_ids_and_context_skips_errors() -> None:
 
 
 def test_judge_answer_handles_fences_and_malformed_outputs() -> None:
-    def fenced_ok(messages, tools=None, model=""):
+    def fenced_ok(messages, tools=None, model="", temperature=None):
         return LLMResponse(
             message={"content": '```json\n{"faithful": true, "correct": false, "reason": "missed year"}\n```'},
             usage=TokenUsage(prompt_tokens=10, completion_tokens=5, total_tokens=15),
@@ -105,7 +105,7 @@ def test_judge_answer_handles_fences_and_malformed_outputs() -> None:
         "usage": TokenUsage(prompt_tokens=10, completion_tokens=5, total_tokens=15),
     }
 
-    def string_bool(messages, tools=None, model=""):
+    def string_bool(messages, tools=None, model="", temperature=None):
         return LLMResponse(
             message={"content": '{"refused": "false", "reason": "bad type"}'},
             usage=TokenUsage(),
