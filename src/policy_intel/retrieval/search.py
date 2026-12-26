@@ -7,7 +7,7 @@ from pathlib import Path
 import sqlite3
 from typing import Any
 
-from policy_intel.config import DB_PATH, DEFAULT_TOP_K, RRF_K, SEARCH_CANDIDATE_POOL
+from policy_intel.config import DB_PATH, DEFAULT_TOP_K, RRF_K, SEARCH_CANDIDATE_POOL, SEARCH_MODE
 from policy_intel.retrieval.embedder import embed_query
 from policy_intel.storage.db import get_connection, search_fts, search_vec
 
@@ -57,20 +57,43 @@ def search_chunks(
     date_to: str | None = None,
     top_k: int = DEFAULT_TOP_K,
     *,
+    mode: str = SEARCH_MODE,
     conn: sqlite3.Connection | None = None,
     db_path: Path = DB_PATH,
     embed_fn: Callable[[str], list[float]] = embed_query,
     candidate_pool: int = SEARCH_CANDIDATE_POOL,
     rrf_k: int = RRF_K,
 ) -> list[dict[str, Any]]:
-    """Run hybrid search (FTS5 BM25 + sqlite-vec KNN) with metadata filters and RRF."""
+    """Run search in the configured mode ('bm25', 'vector', or 'hybrid') with metadata filters."""
+    if mode not in {"bm25", "vector", "hybrid"}:
+        raise ValueError(f"Invalid search mode {mode!r}; expected 'bm25', 'vector', or 'hybrid'")
     if not query.strip() or top_k <= 0:
         return []
 
     limit = max(candidate_pool, top_k)
-    query_embedding = embed_fn(query)
 
     def _run(active_conn: sqlite3.Connection) -> list[dict[str, Any]]:
+        if mode == "bm25":
+            return search_fts(
+                active_conn,
+                query,
+                issuing_authority=issuing_authority,
+                date_from=date_from,
+                date_to=date_to,
+                limit=top_k,
+            )
+
+        query_embedding = embed_fn(query)
+        if mode == "vector":
+            return search_vec(
+                active_conn,
+                query_embedding,
+                issuing_authority=issuing_authority,
+                date_from=date_from,
+                date_to=date_to,
+                limit=top_k,
+            )
+
         fts_results = search_fts(
             active_conn,
             query,

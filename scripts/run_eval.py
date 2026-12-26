@@ -20,8 +20,6 @@ from policy_intel.storage.db import (
     get_connection,
     get_corpus_stats,
     get_document_id_map,
-    search_fts,
-    search_vec,
 )
 
 
@@ -41,13 +39,13 @@ def main() -> None:
         eval_samples, missing_refs = load_and_resolve_eval_samples(args.golden, doc_id_map)
 
         def vector_only(query: str, top_k: int) -> list[dict[str, Any]]:
-            return search_vec(conn, embed_query(query), limit=top_k)
+            return search_chunks(query, top_k=top_k, mode="vector", conn=conn, embed_fn=embed_query)
 
         def bm25_only(query: str, top_k: int) -> list[dict[str, Any]]:
-            return search_fts(conn, query, limit=top_k)
+            return search_chunks(query, top_k=top_k, mode="bm25", conn=conn, embed_fn=embed_query)
 
         def hybrid_rrf(query: str, top_k: int) -> list[dict[str, Any]]:
-            return search_chunks(query, top_k=top_k, conn=conn, embed_fn=embed_query)
+            return search_chunks(query, top_k=top_k, mode="hybrid", conn=conn, embed_fn=embed_query)
 
         results = [
             eval_retrieval(eval_samples, vector_only, name="vector_only", top_k=args.top_k),

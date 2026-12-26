@@ -99,3 +99,19 @@ Most eval samples have only **1** expected document. With fixed `top_k = 5`, eve
 
 ### `Avg ms`
 Average query latency in milliseconds per sample. `scripts/run_eval.py` calls `embed_query("warmup")` once before timing so cold-start model loading does not skew the first strategy.
+
+---
+
+## Baseline Retrieval Results (`2026-12-26`)
+
+```text
+DB: data/eval_snapshot.db | docs=120 | range=2026-12-18T13:21:00Z..2026-12-23T16:33:00Z | missing_expected=0
+
+Strategy             | Samples | Recall@5 |  Hit@5 |    MRR |   Avg ms
+----------------------------------------------------------------------
+vector_only          |      12 |    0.833 |  0.833 |  0.750 |    233.8
+bm25_only            |      12 |    1.000 |  1.000 |  0.958 |      1.6
+hybrid_rrf           |      12 |    1.000 |  1.000 |  0.917 |    235.8
+```
+
+**Why keep `hybrid` as the default?** Even though `bm25_only` scored slightly higher on MRR (`0.958` vs `0.917`) and was much faster (`1.6 ms` vs `235.8 ms`), this eval was run on a small set of queries where many questions had exact acronyms and keywords - which does not mean it will hold true for real-world usage. `SEARCH_MODE` stays configurable (`bm25`, `vector`, `hybrid`) so we can easily switch or re-benchmark as the eval set grows.

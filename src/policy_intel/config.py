@@ -29,7 +29,8 @@ REFETCH_STORED_RELEASES = False
 EMBEDDING_MODEL = "opensearch-project/opensearch-neural-embed-v1"
 EMBEDDING_DIM = 2048
 
-# Hybrid search defaults
+# Search defaults (mode: "bm25", "vector", or "hybrid")
+SEARCH_MODE = os.getenv("SEARCH_MODE", "hybrid")
 DEFAULT_TOP_K = 5
 SEARCH_CANDIDATE_POOL = 20
 RRF_K = 60
