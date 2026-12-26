@@ -138,3 +138,30 @@ Local run (gitignored): `data/eval_runs/20261226T151357Z_both/` (`react_agent (h
 - **`q004` (NBA total):** Agent pulled the right document and all three figures, then failed the mental addition (`3,49,24,485` instead of `3,79,23,585`). We need a calculator tool.
 - **`q007` (MoD on 23 Dec):** Agent searched `date_from: "2023-12-23", date_to: "2023-12-23"` (wrong year!) because `system_prompt.md` has no current date. It properly retried without `issuing_authority`, so the root cause is missing temporal context (`today's date`) rather than search itself.
 - **`q009` (Egypt Defence Minister):** Judge scored `faithful=True, correct=True`, but `citation_recall=0.0` because the agent formatted multiple citations as `[DOC:63, DOC:38]` instead of separate `[DOC:63] [DOC:38]` tags.
+
+---
+
+## Iteration 2: Post-Fix Results (`ee8c129`, `git_dirty: false`)
+
+Changes since baseline:
+1. Grouped citation regex (`[DOC:63, DOC:38]`, `[DOC:7, 8]`) in `src/policy_intel/eval/harness.py`.
+2. Injected `<context>Today's date (UTC): YYYY-MM-DD</context>` into the user prompt in `src/policy_intel/agent/loop.py` (keeps system prompt static for caching).
+3. Added safe AST-based `calculate(expression)` tool in `src/policy_intel/agent/tools.py` + instruction in `src/policy_intel/agent/system_prompt.md`.
+4. Set `LLM_TEMPERATURE=0.0`, `JUDGE_TEMPERATURE=0.0`, and logged `git_commit` + `git_dirty` in run metadata.
+
+Local run (gitignored): `data/eval_runs/20261226T185805Z_both/`.
+
+| Metric                   |      Baseline      | Iteration 2 (`ee8c129`) |
+| ------------------------ | :----------------: | :---------------------: |
+| Citation Recall          |      `0.833`       |       **`0.917`**       |
+| Faithfulness             |  `1.000 (12/12)`   |   **`1.000 (12/12)`**   |
+| Correctness              |  `0.833 (10/12)`   |   **`1.000 (12/12)`**   |
+| Refusal Accuracy         |   `1.000 (3/3)`    |    **`1.000 (3/3)`**    |
+| Judge Errors             |        `0`         |           `0`           |
+| Avg Steps                |       `2.00`       |         `2.07`          |
+| Avg Latency              |    `5196.3 ms`     |     **`3754.2 ms`**     |
+| Agent Tokens (avg / sum) | `3486.0` / `52290` |   `4119.0` / `61785`    |
+| Judge Tokens (avg / sum) | `2462.5` / `36938` |   `2535.5` / `38033`    |
+
+### Remaining Finding
+- **`q001` (DPDP Act):** `faithful=True, correct=True`, `citation_recall=0.0` — the agent *did* cite the right docs (`102` and `93`), but wrote `[102]` / `[93]` without the `DOC:` prefix.
