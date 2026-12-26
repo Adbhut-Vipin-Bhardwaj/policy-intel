@@ -1,0 +1,194 @@
+[
+  {
+    "id": "q001",
+    "question": "The DPDP act is what?",
+    "answerable": true,
+    "expected_docs": [
+      {
+        "source": "pib",
+        "external_id": "2354304"
+      }
+    ],
+    "expected_answer_hint": "The Digital Personal Data Protection Act, 2023 (DPDP Act) provides specific safeguards for the processing of digital personal data of children (individuals who have not completed eighteen years of age). - A Data Fiduciary is required to obtain verifiable consent of the parent or lawful guardian before processing the personal data of a child - Processing of personal data in a manner likely to cause any detrimental effect on the well-being of a child is prohibited - Tracking or behavioural monitoring of children and targeted advertising directed at children are prohibited with some exemptions The Digital Personal Data Protection Rules, 2025 prescribe mechanisms for obtaining verifiable parental consent. Such verification may include the use of identity and age-related information or virtual tokens issued by authorised entities. Data Protection Board of India also established as part of the institutional framework for implementation of the DPDP Act.",
+    "notes": ""
+  },
+  {
+    "id": "q002",
+    "question": "How many supercomputers have been deployed under NSM?",
+    "answerable": true,
+    "expected_docs": [
+      {
+        "source": "pib",
+        "external_id": "2354311"
+      }
+    ],
+    "expected_answer_hint": "43 supercomputers with a total computing power of approx. 100 Petaflops. In addition, deployment of 7 more supercomputers is in progress which will make the cumulative compute capacity of over 125 Petaflops.",
+    "notes": ""
+  },
+  {
+    "id": "q003",
+    "question": "What is the new name for NSAP?",
+    "answerable": true,
+    "expected_docs": [
+      {
+        "source": "pib",
+        "external_id": "2353296"
+      }
+    ],
+    "expected_answer_hint": "New name for National Social Assistance Programme (NSAP) is Pradhan Mantri Samajik Sahayata Yojana (PMSSY)",
+    "notes": ""
+  },
+  {
+    "id": "q004",
+    "question": "How much did the NBA disburse to Maharashtra, Telangana, and Rajasthan in total?",
+    "answerable": true,
+    "expected_docs": [
+      {
+        "source": "pib",
+        "external_id": "2352047"
+      }
+    ],
+    "expected_answer_hint": "2,01,31,892 (Maharashtra) + 1,38,10,570 (Telangana) + 39,81,123 (Rajasthan) = 3,79,23,585",
+    "notes": ""
+  },
+  {
+    "id": "q005",
+    "question": "What has been the trend of cybercrime complaints related to illegal loan applications during the last few years?",
+    "answerable": true,
+    "expected_docs": [
+      {
+        "source": "pib",
+        "external_id": "2354044"
+      }
+    ],
+    "expected_answer_hint": "The number of complaints has been increasing. 2023: 29142; 2024: 34203; 2025: 54771; 2026 (till 31.10.2026): 66772",
+    "notes": ""
+  },
+  {
+    "id": "q006",
+    "question": "Pls tell trend of funds disbursed to Karnataka under NSAP scheme in the last 4 years.",
+    "answerable": true,
+    "expected_docs": [
+      {
+        "source": "pib",
+        "external_id": "2353296"
+      }
+    ],
+    "expected_answer_hint": "It was around Rs. 445-450 Crore during 2022-24, then a sudden dip to Rs. 113.93 Crore in 2024-25, and then increasing to Rs. 631.12 Crore in 2025-26. 2022-23: 446.57; 2023-24: 450.52; 2024-25: 113.93; 2025-26: 631.12",
+    "notes": ""
+  },
+  {
+    "id": "q007",
+    "question": "The MoD on 23 Dec announced any appointments?",
+    "answerable": true,
+    "expected_docs": [
+      {
+        "source": "pib",
+        "external_id": "2354123"
+      }
+    ],
+    "expected_answer_hint": "Vice Admiral Anil Jaggi, AVSM, assumed charge as the Chief of Staff, Western Naval Command, on 21 Dec 2026.",
+    "notes": ""
+  },
+  {
+    "id": "q008",
+    "question": "Kamal Yojana was lanuched by whom?",
+    "answerable": true,
+    "expected_docs": [
+      {
+        "source": "pib",
+        "external_id": "2353371"
+      }
+    ],
+    "expected_answer_hint": "Kamal Yojana was launched by Prime Minister Narendra Modi.",
+    "notes": ""
+  },
+  {
+    "id": "q009",
+    "question": "Who is the defence minister of Egypt?",
+    "answerable": true,
+    "expected_docs": [
+      {
+        "source": "pib",
+        "external_id": "2352669"
+      }
+    ],
+    "expected_answer_hint": "Egypt’s Minister of Defense & Military Production and Commander-in-Chief of the Armed Forces is Lieutenant General Ashraf Salem Zaher.",
+    "notes": ""
+  },
+  {
+    "id": "q010",
+    "question": "What are the items from Surat and Banaras which would increase in sales as a benefit from the 3 trade agreements?",
+    "answerable": true,
+    "expected_docs": [
+      {
+        "source": "pib",
+        "external_id": "2352188"
+      },
+      {
+        "source": "pib",
+        "external_id": "2353371"
+      }
+    ],
+    "expected_answer_hint": "Polished diamond from Surat and Banarasi sarees.",
+    "notes": ""
+  },
+  {
+    "id": "q011",
+    "question": "Give me trends of cybercrime complaints related to illegal loan applications, and cyberstalking against women.",
+    "answerable": true,
+    "expected_docs": [
+      {
+        "source": "pib",
+        "external_id": "2354053"
+      },
+      {
+        "source": "pib",
+        "external_id": "2354044"
+      }
+    ],
+    "expected_answer_hint": "We have nationwide illegal loan application complaints trends but cyberstalking against women trends for Assam only. Both have been increasing in the past few years. Illegal loan applications: 2023: 29142, 2024: 34203, 2025: 54771, 2026 (till 31.10.2026): 66772 Cyberstalking against women (Assam): 2023: 29, 2024: 34, 2025: 80, 2026 (till 30.11.2026): 138",
+    "notes": ""
+  },
+  {
+    "id": "q012",
+    "question": "What is CIL and ECL?",
+    "answerable": true,
+    "expected_docs": [
+      {
+        "source": "pib",
+        "external_id": "2353494"
+      },
+      {
+        "source": "pib",
+        "external_id": "2354225"
+      }
+    ],
+    "expected_answer_hint": "CIL (Coal India Limited) and ECL (Eastern Coalfields Limited) are coal companies.",
+    "notes": ""
+  },
+  {
+    "id": "q013",
+    "question": "Can you please write code for calculating factorial?",
+    "answerable": false,
+    "expected_docs": [],
+    "expected_answer_hint": "Can only answer questions related to Indian government policies and schemes.",
+    "notes": ""
+  },
+  {
+    "id": "q014",
+    "question": "What is the kalpasar project?",
+    "answerable": false,
+    "expected_docs": [],
+    "expected_answer_hint": "Did not find that information in the documents.",
+    "notes": ""
+  },
+  {
+    "id": "q015",
+    "question": "What is storage capacity of the Sardar Sarovar Dam?",
+    "answerable": false,
+    "expected_docs": [],
+    "expected_answer_hint": "Did not find that information in the documents.",
+    "notes": ""
+  }
+]
