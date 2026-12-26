@@ -6,10 +6,18 @@ import argparse
 from datetime import datetime, timezone
 import logging
 from pathlib import Path
+import subprocess
 from typing import Any
 
 from policy_intel.agent.loop import run_agent
-from policy_intel.config import DEFAULT_TOP_K, JUDGE_MODEL, LLM_MODEL, SEARCH_MODE
+from policy_intel.config import (
+    DEFAULT_TOP_K,
+    JUDGE_MODEL,
+    JUDGE_TEMPERATURE,
+    LLM_MODEL,
+    LLM_TEMPERATURE,
+    SEARCH_MODE,
+)
 from policy_intel.eval.harness import (
     DEFAULT_EVAL_DB,
     DEFAULT_GOLDEN_PATH,
@@ -30,6 +38,26 @@ from policy_intel.storage.db import (
 )
 
 DEFAULT_RUNS_DIR = Path("data/eval_runs")
+
+
+def _get_git_info() -> dict[str, Any]:
+    """Return short HEAD commit and dirty flag, or None values if git is unavailable."""
+    try:
+        commit = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        status = subprocess.run(
+            ["git", "status", "--porcelain"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        return {"git_commit": commit or None, "git_dirty": bool(status)}
+    except (OSError, subprocess.CalledProcessError):
+        return {"git_commit": None, "git_dirty": None}
 
 
 def main() -> None:
@@ -70,7 +98,10 @@ def main() -> None:
         "golden_path": str(args.golden),
         "search_mode": SEARCH_MODE,
         "llm_model": LLM_MODEL,
+        "llm_temperature": LLM_TEMPERATURE,
         "judge_model": JUDGE_MODEL,
+        "judge_temperature": JUDGE_TEMPERATURE,
+        **_get_git_info(),
     }
     retrieval_results: list[dict[str, Any]] | None = None
     agent_result: dict[str, Any] | None = None
