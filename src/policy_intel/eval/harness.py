@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import asdict, is_dataclass
 import json
 from pathlib import Path
 import re
+import tempfile
 import time
 from typing import Any
 
@@ -95,6 +97,7 @@ def eval_retrieval(
         per_sample.append(
             {
                 "id": eval_sample["id"],
+                "question": eval_sample["question"],
                 "recall": recall,
                 "hit": hit,
                 "mrr": mrr,
@@ -214,8 +217,12 @@ def eval_agent(
         answer = str(agent_out.get("answer") or "")
         steps = int(agent_out.get("steps") or 0)
         tool_calls = agent_out.get("tool_calls") or []
-        if isinstance(agent_out.get("usage"), TokenUsage):
-            agent_usage = agent_usage + agent_out["usage"]
+        sample_agent_usage = (
+            agent_out.get("usage")
+            if isinstance(agent_out.get("usage"), TokenUsage)
+            else TokenUsage()
+        )
+        agent_usage = agent_usage + sample_agent_usage
 
         cited_ids = extract_cited_doc_ids(answer)
         context = extract_retrieved_context(tool_calls)
@@ -231,23 +238,33 @@ def eval_agent(
             expected_answer_hint=str(eval_sample.get("expected_answer_hint") or ""),
             answerable=answerable,
         )
-        if isinstance(verdict.get("usage"), TokenUsage):
-            judge_usage = judge_usage + verdict["usage"]
+        sample_judge_usage = (
+            verdict.get("usage")
+            if isinstance(verdict.get("usage"), TokenUsage)
+            else TokenUsage()
+        )
+        judge_usage = judge_usage + sample_judge_usage
 
         per_sample.append(
             {
                 "id": eval_sample["id"],
+                "question": question,
                 "answerable": answerable,
+                "expected_answer_hint": str(eval_sample.get("expected_answer_hint") or ""),
+                "answer": answer,
                 "steps": steps,
                 "latency_ms": latency_ms,
                 "citation_recall": citation_recall,
                 "expected_doc_ids": sorted(expected_ids),
                 "cited_doc_ids": sorted(cited_ids),
+                "tool_calls": tool_calls,
                 "faithful": verdict.get("faithful") if answerable else None,
                 "correct": verdict.get("correct") if answerable else None,
                 "refused": verdict.get("refused") if not answerable else None,
                 "reason": str(verdict.get("reason") or ""),
                 "judge_error": verdict.get("error"),
+                "agent_usage": sample_agent_usage,
+                "judge_usage": sample_judge_usage,
             }
         )
 
@@ -363,4 +380,56 @@ def format_agent_summary(
             )
 
     return "\n".join(lines)
+
+
+def _json_default(value: Any) -> Any:
+    if is_dataclass(value) and not isinstance(value, type):
+        return asdict(value)
+    if isinstance(value, Path):
+        return str(value)
+    raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
+
+
+def _write_json_atomic(path: Path, data: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(
+        mode="w",
+        encoding="utf-8",
+        dir=path.parent,
+        prefix=".eval_",
+        suffix=".tmp",
+        delete=False,
+    ) as tmp:
+        json.dump(data, tmp, indent=2, ensure_ascii=False, default=_json_default)
+        tmp.write("\n")
+        tmp_path = Path(tmp.name)
+    tmp_path.replace(path)
+
+
+def save_eval_run_dir(
+    run_dir: Path,
+    *,
+    metadata: dict[str, Any],
+    retrieval_results: list[dict[str, Any]] | None = None,
+    agent_result: dict[str, Any] | None = None,
+) -> Path:
+    """Write a run directory containing summary.json, optional retrieval.json, and samples/*.json."""
+    run_dir.mkdir(parents=True, exist_ok=True)
+    summary: dict[str, Any] = dict(metadata)
+
+    if retrieval_results is not None:
+        _write_json_atomic(run_dir / "retrieval.json", retrieval_results)
+        summary["retrieval"] = [
+            {k: v for k, v in res.items() if k != "per_sample"} for res in retrieval_results
+        ]
+
+    if agent_result is not None:
+        samples_dir = run_dir / "samples"
+        for sample in agent_result.get("per_sample", []):
+            sample_id = re.sub(r"[^A-Za-z0-9._-]", "_", str(sample["id"]))
+            _write_json_atomic(samples_dir / f"{sample_id}.json", sample)
+        summary["agent"] = {k: v for k, v in agent_result.items() if k != "per_sample"}
+
+    _write_json_atomic(run_dir / "summary.json", summary)
+    return run_dir
 

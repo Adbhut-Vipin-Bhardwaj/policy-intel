@@ -84,7 +84,7 @@
 
 ---
 
-## Milestone 4: Offline Eval Harness & Portfolio Polish
+## Milestone 4: Offline Eval Harness & Portfolio Polish (Complete)
 *Goal: Hard before-and-after metrics for README.md and interviews.*
 
 - [x] **4.1 Golden Eval Set (`src/policy_intel/eval/golden_set.json`)**

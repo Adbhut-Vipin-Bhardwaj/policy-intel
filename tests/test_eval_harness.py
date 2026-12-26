@@ -12,6 +12,7 @@ from policy_intel.eval.harness import (
     extract_cited_doc_ids,
     extract_retrieved_context,
     load_and_resolve_eval_samples,
+    save_eval_run_dir,
 )
 from policy_intel.eval.judge import judge_answer
 
@@ -166,4 +167,37 @@ def test_eval_agent_excludes_judge_errors_from_denominators() -> None:
     assert res["judge_errors"] == 1
     assert res["agent_usage"] == TokenUsage(prompt_tokens=15, completion_tokens=6, total_tokens=21)
     assert res["judge_usage"] == TokenUsage(prompt_tokens=8, completion_tokens=3, total_tokens=11)
+
+
+def test_save_eval_run_dir_writes_summary_retrieval_and_samples(tmp_path: Path) -> None:
+    run_dir = save_eval_run_dir(
+        tmp_path / "run1",
+        metadata={"suite": "both", "db_path": Path("data/eval_snapshot.db")},
+        retrieval_results=[{"name": "bm25_only", "recall_at_k": 1.0, "per_sample": [{"id": "q001"}]}],
+        agent_result={
+            "name": "agent",
+            "agent_usage": TokenUsage(prompt_tokens=10, completion_tokens=5, total_tokens=15),
+            "per_sample": [
+                {
+                    "id": "q001",
+                    "question": "q?",
+                    "answer": "a",
+                    "tool_calls": [{"step": 1, "name": "search_releases", "result": []}],
+                    "agent_usage": TokenUsage(prompt_tokens=10, completion_tokens=5, total_tokens=15),
+                }
+            ],
+        },
+    )
+
+    summary = json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
+    assert "per_sample" not in summary["retrieval"][0]
+    assert "per_sample" not in summary["agent"]
+    assert summary["agent"]["agent_usage"]["total_tokens"] == 15
+
+    retrieval = json.loads((run_dir / "retrieval.json").read_text(encoding="utf-8"))
+    assert retrieval[0]["per_sample"][0]["id"] == "q001"
+
+    sample = json.loads((run_dir / "samples" / "q001.json").read_text(encoding="utf-8"))
+    assert sample["tool_calls"][0]["name"] == "search_releases"
+    assert sample["agent_usage"]["total_tokens"] == 15
 

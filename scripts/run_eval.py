@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from policy_intel.agent.loop import run_agent
-from policy_intel.config import DEFAULT_TOP_K, SEARCH_MODE
+from policy_intel.config import DEFAULT_TOP_K, JUDGE_MODEL, LLM_MODEL, SEARCH_MODE
 from policy_intel.eval.harness import (
     DEFAULT_EVAL_DB,
     DEFAULT_GOLDEN_PATH,
@@ -16,6 +17,7 @@ from policy_intel.eval.harness import (
     format_agent_summary,
     format_retrieval_summary,
     load_and_resolve_eval_samples,
+    save_eval_run_dir,
 )
 from policy_intel.eval.judge import judge_answer
 from policy_intel.retrieval.embedder import embed_query
@@ -25,6 +27,8 @@ from policy_intel.storage.db import (
     get_corpus_stats,
     get_document_id_map,
 )
+
+DEFAULT_RUNS_DIR = Path("data/eval_runs")
 
 
 def main() -> None:
@@ -38,6 +42,12 @@ def main() -> None:
     parser.add_argument("--db", type=Path, default=DEFAULT_EVAL_DB)
     parser.add_argument("--golden", type=Path, default=DEFAULT_GOLDEN_PATH)
     parser.add_argument("--top-k", type=int, default=DEFAULT_TOP_K)
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        default=None,
+        help="Optional run directory (default: data/eval_runs/<timestamp>_<suite>).",
+    )
     args = parser.parse_args()
 
     needs_embeddings = args.suite in {"retrieval", "both"} or SEARCH_MODE != "bm25"
@@ -45,10 +55,27 @@ def main() -> None:
         # Warm up the embedding model once so cold-start load time doesn't skew latency.
         embed_query("warmup")
 
+    now = datetime.now(timezone.utc)
+    metadata: dict[str, Any] = {
+        "timestamp": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "suite": args.suite,
+        "db_path": str(args.db),
+        "golden_path": str(args.golden),
+        "search_mode": SEARCH_MODE,
+        "llm_model": LLM_MODEL,
+        "judge_model": JUDGE_MODEL,
+    }
+    retrieval_results: list[dict[str, Any]] | None = None
+    agent_result: dict[str, Any] | None = None
+
     with get_connection(args.db) as conn:
         stats = get_corpus_stats(conn)
         doc_id_map = get_document_id_map(conn)
         eval_samples, missing_refs = load_and_resolve_eval_samples(args.golden, doc_id_map)
+        metadata["corpus_stats"] = stats
+        metadata["missing_expected"] = [
+            {"id": sid, "source": src, "external_id": ext} for sid, src, ext in missing_refs
+        ]
 
         if args.suite in {"retrieval", "both"}:
 
@@ -82,6 +109,17 @@ def main() -> None:
                 name=f"react_agent ({SEARCH_MODE})",
             )
             print(format_agent_summary(stats, args.db, missing_refs, agent_result))
+
+    run_dir = args.out_dir or (
+        DEFAULT_RUNS_DIR / f"{now.strftime('%Y%m%dT%H%M%SZ')}_{args.suite}"
+    )
+    save_eval_run_dir(
+        run_dir,
+        metadata=metadata,
+        retrieval_results=retrieval_results,
+        agent_result=agent_result,
+    )
+    print(f"\nSaved run artifacts to {run_dir}/")
 
 
 if __name__ == "__main__":
