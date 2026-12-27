@@ -115,10 +115,10 @@ sqlite3 data/policy_intel.db "SELECT external_id, issuing_authority, published_a
 - Idempotent PIB RSS ingestion, date-range backfill (`scripts/run_backfill.py`), raw HTML archival, and clean Markdown parsing (UTC timestamps)
 - Layout-aware chunking, auto `CUDA > XPU > CPU` embedding device selection (`cpu`/`xpu`/`cuda` extras), and configurable search (`hybrid` default, `bm25`, `vector` via `SEARCH_MODE`)
 - Plain-Python ReAct agent loop with citation enforcement, safe AST `calculate` tool, UTC date context, `TokenUsage` tracking, and default SSE streaming (`--no-stream` to disable)
-- Hand-authored 15-sample golden eval set (`src/policy_intel/eval/golden_set.json`), retrieval benchmark (`Recall@5`, `Hit@5`, `MRR`), and end-to-end agent eval with LLM-as-a-Judge (`1.000` across citation recall, faithfulness, correctness, and refusal accuracy in [docs/eval.md](docs/eval.md))
+- Hand-authored 15-sample golden eval set (`src/policy_intel/eval/golden_set.json`), retrieval benchmark (`Recall@5`, `Hit@5`, `MRR`), and end-to-end agent eval with LLM-as-a-Judge (`1.000` across all metrics on 120 docs; `12/12` faithfulness, `10/12` correctness, `3/3` refusal accuracy at 1,420 docs for both OpenRouter `26b-a4b` and local `E2B` — see [docs/eval.md](docs/eval.md))
 
 **To Do**
-- Add harder paraphrase, multi-hop, and date-range eval samples (current 15-sample set is saturated)
+- Add harder paraphrase, multi-hop, and date-range eval samples and test weighted RRF at 1,420+ docs
 - Automated scheduled ingestion (e.g. local cron/systemd timer or v2 GitHub Actions)
-- Lightweight UI (helpful for interactive querying and eval curation later)
+- Lightweight UI and multi-turn chat (helpful for interactive querying and eval curation)
 
