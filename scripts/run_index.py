@@ -3,6 +3,7 @@
 import argparse
 import logging
 
+from policy_intel.config import INDEX_CHECKPOINT_DOCS
 from policy_intel.retrieval.chunker import chunk_markdown
 from policy_intel.retrieval.embedder import embed_texts
 from policy_intel.storage.db import (
@@ -15,37 +16,66 @@ from policy_intel.storage.db import (
 logger = logging.getLogger(__name__)
 
 
-def index_documents(*, rebuild: bool = False) -> dict[str, int]:
+def index_documents(
+    *,
+    rebuild: bool = False,
+    checkpoint_docs: int = INDEX_CHECKPOINT_DOCS,
+) -> dict[str, int]:
     """Chunk and embed documents missing chunks (or all documents if rebuild=True)."""
-    init_db()
-    with get_connection() as conn:
-        docs = get_documents_for_indexing(conn, rebuild=rebuild)
+    if checkpoint_docs <= 0:
+        raise ValueError(f"checkpoint_docs must be positive, got {checkpoint_docs}")
 
+    init_db()
     indexed = 0
     total_chunks = 0
     skipped_empty = 0
 
-    for doc in docs:
-        chunk_texts = chunk_markdown(doc["parsed_content"])
-        if not chunk_texts:
-            logger.warning("Skipping empty parsed_content for PRID %s", doc["external_id"])
-            skipped_empty += 1
-            continue
+    with get_connection() as conn:
+        docs = get_documents_for_indexing(conn, rebuild=rebuild)
+        total_docs = len(docs)
 
-        embeddings = embed_texts(chunk_texts)
-        payloads = [
-            {"chunk_index": idx, "chunk_text": text, "embedding": vec}
-            for idx, (text, vec) in enumerate(zip(chunk_texts, embeddings, strict=True))
-        ]
-        with get_connection() as conn:
-            replace_document_chunks(conn, doc["id"], payloads)
+        for start in range(0, total_docs, checkpoint_docs):
+            doc_batch = docs[start : start + checkpoint_docs]
+            pending: list[tuple[dict, list[str]]] = []
+            flat_texts: list[str] = []
 
-        indexed += 1
-        total_chunks += len(payloads)
-        logger.debug("Indexed PRID %s (%d chunks)", doc["external_id"], len(payloads))
+            for doc in doc_batch:
+                chunk_texts = chunk_markdown(doc["parsed_content"])
+                if not chunk_texts:
+                    logger.warning("Skipping empty parsed_content for PRID %s", doc["external_id"])
+                    skipped_empty += 1
+                    continue
+                pending.append((doc, chunk_texts))
+                flat_texts.extend(chunk_texts)
+
+            if not pending:
+                continue
+
+            # model.encode() sorts internally by length to minimize padding waste.
+            all_embeddings = embed_texts(flat_texts)
+            offset = 0
+            for doc, chunk_texts in pending:
+                count = len(chunk_texts)
+                embeddings = all_embeddings[offset : offset + count]
+                offset += count
+                payloads = [
+                    {"chunk_index": idx, "chunk_text": text, "embedding": vec}
+                    for idx, (text, vec) in enumerate(zip(chunk_texts, embeddings, strict=True))
+                ]
+                replace_document_chunks(conn, doc["id"], payloads)
+                indexed += 1
+                total_chunks += count
+                logger.debug("Indexed PRID %s (%d chunks)", doc["external_id"], count)
+
+            logger.info(
+                "Indexed %d/%d docs (%d chunks so far)",
+                indexed + skipped_empty,
+                total_docs,
+                total_chunks,
+            )
 
     return {
-        "candidates": len(docs),
+        "candidates": total_docs,
         "indexed": indexed,
         "chunks": total_chunks,
         "skipped_empty": skipped_empty,

@@ -30,9 +30,11 @@ FETCH_DELAY_SECONDS = 0.5 # Polite pause between consecutive release fetches
 # When True, this can increase load on pib servers, so it is False by default
 REFETCH_STORED_RELEASES = False
 
-# Embedding model configuration (changing this requires rebuilding chunks_vec)
+# Embedding & indexing configuration (changing model/dim requires rebuilding chunks_vec)
 EMBEDDING_MODEL = "opensearch-project/opensearch-neural-embed-v1"
 EMBEDDING_DIM = 2048
+EMBED_BATCH_SIZE = int(os.getenv("EMBED_BATCH_SIZE", "8"))  # chunks per GPU forward pass
+INDEX_CHECKPOINT_DOCS = int(os.getenv("INDEX_CHECKPOINT_DOCS", "1"))  # docs grouped per commit window
 
 # Search defaults (mode: "bm25", "vector", or "hybrid")
 SEARCH_MODE = os.getenv("SEARCH_MODE", "hybrid")
