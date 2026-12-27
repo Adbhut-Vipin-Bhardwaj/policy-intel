@@ -47,8 +47,12 @@ RRF_K = 60
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://openrouter.ai/api/v1")
 LLM_MODEL = os.getenv("LLM_MODEL", "google/gemma-4-26b-a4b-it")
 LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.0"))
+LLM_API_KEY = os.getenv("LLM_API_KEY", "")
+
+JUDGE_BASE_URL = os.getenv("JUDGE_BASE_URL", "https://openrouter.ai/api/v1")
 JUDGE_MODEL = os.getenv("JUDGE_MODEL", "google/gemma-4-31b-it")
 JUDGE_TEMPERATURE = float(os.getenv("JUDGE_TEMPERATURE", "0.0"))
-LLM_API_KEY = os.getenv("LLM_API_KEY", "")
+JUDGE_API_KEY = os.getenv("JUDGE_API_KEY", "")
+
 LLM_TIMEOUT_SECONDS = 60.0
 AGENT_MAX_STEPS = 5

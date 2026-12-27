@@ -9,7 +9,7 @@ import re
 from typing import Any
 
 from policy_intel.agent.llm import LLMResponse, TokenUsage, chat_completion
-from policy_intel.config import JUDGE_MODEL, JUDGE_TEMPERATURE
+from policy_intel.config import JUDGE_API_KEY, JUDGE_BASE_URL, JUDGE_MODEL, JUDGE_TEMPERATURE
 
 _FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.DOTALL | re.IGNORECASE)
 
@@ -43,6 +43,8 @@ def judge_answer(
     chat_fn: Callable[..., LLMResponse] = chat_completion,
     model: str = JUDGE_MODEL,
     temperature: float | None = JUDGE_TEMPERATURE,
+    base_url: str = JUDGE_BASE_URL,
+    api_key: str = JUDGE_API_KEY,
 ) -> dict[str, Any]:
     """Score a single agent response using an LLM judge; never crashes on malformed JSON."""
     if answerable:
@@ -69,7 +71,14 @@ def judge_answer(
 
     usage = TokenUsage()
     try:
-        llm_response = chat_fn(messages, tools=None, model=model, temperature=temperature)
+        llm_response = chat_fn(
+            messages,
+            tools=None,
+            model=model,
+            temperature=temperature,
+            base_url=base_url,
+            api_key=api_key,
+        )
         usage = llm_response.usage
         parsed = _parse_json_object(llm_response.message.get("content") or "")
         if answerable:
