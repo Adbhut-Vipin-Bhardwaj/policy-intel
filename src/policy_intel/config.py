@@ -34,7 +34,8 @@ REFETCH_STORED_RELEASES = False
 EMBEDDING_MODEL = "opensearch-project/opensearch-neural-embed-v1"
 EMBEDDING_DIM = 2048
 EMBED_BATCH_SIZE = int(os.getenv("EMBED_BATCH_SIZE", "8"))  # chunks per GPU forward pass
-INDEX_CHECKPOINT_DOCS = int(os.getenv("INDEX_CHECKPOINT_DOCS", "1"))  # docs grouped per commit window
+EMBED_MAX_BATCH_TOKENS = int(os.getenv("EMBED_MAX_BATCH_TOKENS", "3000"))  # padded token cap per batch
+INDEX_CHECKPOINT_DOCS = int(os.getenv("INDEX_CHECKPOINT_DOCS", "16"))  # docs grouped per commit window
 
 # Search defaults (mode: "bm25", "vector", or "hybrid")
 SEARCH_MODE = os.getenv("SEARCH_MODE", "hybrid")
