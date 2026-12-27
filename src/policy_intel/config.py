@@ -54,5 +54,5 @@ JUDGE_MODEL = os.getenv("JUDGE_MODEL", "google/gemma-4-31b-it")
 JUDGE_TEMPERATURE = float(os.getenv("JUDGE_TEMPERATURE", "0.0"))
 JUDGE_API_KEY = os.getenv("JUDGE_API_KEY", "")
 
-LLM_TIMEOUT_SECONDS = 60.0
+LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "60.0"))
 AGENT_MAX_STEPS = 5
