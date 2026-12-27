@@ -52,6 +52,7 @@ def test_chat_completion_stream_merges_tool_calls_and_skips_sse_noise(monkeypatc
         'data: {"choices": [{"delta": {"tool_calls": [{"index": 0, "id": "call_1", "type": "function", "function": {"name": "search_", "arguments": "{\\"query\\": "}}]}}]}',
         'data: {"choices": [{"delta": {"tool_calls": [{"index": 0, "function": {"name": "releases", "arguments": "\\"solar\\"}"}}]}}]}',
         'data: {"choices": []}',
+        'data: {"choices": [], "usage": {"prompt_tokens": 12, "completion_tokens": 4, "total_tokens": 16}}',
         "data: [DONE]",
     ]
     monkeypatch.setattr(httpx, "stream", lambda *args, **kwargs: _FakeStreamResponse(sse_lines))
@@ -66,6 +67,7 @@ def test_chat_completion_stream_merges_tool_calls_and_skips_sse_noise(monkeypatc
 
     assert events[0] == {"type": "token", "text": "Checking "}
     assert events[1]["type"] == "message"
+    assert events[1]["usage"] == llm.TokenUsage(prompt_tokens=12, completion_tokens=4, total_tokens=16)
     msg = events[1]["message"]
     assert msg["content"] == "Checking "
     assert msg["tool_calls"] == [
@@ -148,6 +150,7 @@ def test_run_agent_stream_yields_tool_call_tokens_and_done(tmp_path: Path) -> No
                                 }
                             ],
                         },
+                        "usage": llm.TokenUsage(prompt_tokens=10, completion_tokens=5, total_tokens=15),
                     }
                 ],
                 [
@@ -159,6 +162,7 @@ def test_run_agent_stream_yields_tool_call_tokens_and_done(tmp_path: Path) -> No
                             "role": "assistant",
                             "content": f"Rs 500 Cr [DOC:{doc_id}].",
                         },
+                        "usage": llm.TokenUsage(prompt_tokens=20, completion_tokens=6, total_tokens=26),
                     },
                 ],
             ]
@@ -177,6 +181,7 @@ def test_run_agent_stream_yields_tool_call_tokens_and_done(tmp_path: Path) -> No
     assert events[0]["name"] == "search_releases"
     assert events[3]["steps"] == 2
     assert events[3]["answer"] == f"Rs 500 Cr [DOC:{doc_id}]."
+    assert events[3]["usage"] == llm.TokenUsage(prompt_tokens=30, completion_tokens=11, total_tokens=41)
 
 
 def test_run_agent_stream_raises_if_message_event_missing() -> None:

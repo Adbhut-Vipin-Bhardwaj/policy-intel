@@ -137,6 +137,7 @@ def run_agent_stream(
         {"role": "user", "content": _build_user_prompt(question)},
     ]
     trace: list[dict[str, Any]] = []
+    total_usage = TokenUsage()
 
     for step in range(1, max_steps + 1):
         is_final_step = step == max_steps
@@ -161,6 +162,8 @@ def run_agent_stream(
                 yield {"type": "token", "step": step, "text": event["text"]}
             elif event.get("type") == "message":
                 assistant_msg = event["message"]
+                if isinstance(event.get("usage"), TokenUsage):
+                    total_usage = total_usage + event["usage"]
 
         if assistant_msg is None:
             raise RuntimeError(f"Stream ended without a final message event at step {step}")
@@ -173,6 +176,7 @@ def run_agent_stream(
                 "answer": (assistant_msg.get("content") or "").strip(),
                 "steps": step,
                 "tool_calls": trace,
+                "usage": total_usage,
             }
             return
 
@@ -211,5 +215,6 @@ def run_agent_stream(
         "answer": "Not found in ingested releases (reached max reasoning steps).",
         "steps": max_steps,
         "tool_calls": trace,
+        "usage": total_usage,
     }
 

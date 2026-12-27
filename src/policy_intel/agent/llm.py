@@ -165,6 +165,7 @@ def chat_completion_stream(
     *,
     tools: list[dict[str, Any]] | None = None,
     model: str = LLM_MODEL,
+    temperature: float | None = LLM_TEMPERATURE,
     base_url: str = LLM_BASE_URL,
     api_key: str = LLM_API_KEY,
     timeout: float = LLM_TIMEOUT_SECONDS,
@@ -175,8 +176,8 @@ def chat_completion_stream(
 
     Yields:
         {"type": "token", "text": str} for each non-empty content delta.
-        {"type": "message", "message": dict} once at the end with the assembled
-            OpenAI-compatible assistant message (including merged tool_calls).
+        {"type": "message", "message": dict, "usage": TokenUsage} once at the end with the
+            assembled OpenAI-compatible assistant message (including merged tool_calls).
     """
     url = f"{base_url.rstrip('/')}/chat/completions"
 
@@ -188,7 +189,10 @@ def chat_completion_stream(
         "model": model,
         "messages": messages,
         "stream": True,
+        "stream_options": {"include_usage": True},
     }
+    if temperature is not None:
+        payload["temperature"] = temperature
     if tools:
         payload["tools"] = tools
 
@@ -196,6 +200,7 @@ def chat_completion_stream(
         emitted = False
         content_parts: list[str] = []
         tool_calls_acc: dict[int, dict[str, Any]] = {}
+        usage = TokenUsage()
         try:
             with httpx.stream(
                 "POST",
@@ -232,6 +237,9 @@ def chat_completion_stream(
                     except json.JSONDecodeError as exc:
                         raise RuntimeError(f"Invalid SSE JSON from {url}: {data_str!r}") from exc
 
+                    if chunk.get("usage") is not None:
+                        usage = _parse_usage(chunk["usage"])
+
                     choices = chunk.get("choices") or []
                     if not choices:
                         continue
@@ -255,7 +263,7 @@ def chat_completion_stream(
                 message["tool_calls"] = [
                     tool_calls_acc[i] for i in sorted(tool_calls_acc)
                 ]
-            yield {"type": "message", "message": message}
+            yield {"type": "message", "message": message, "usage": usage}
             return
         except httpx.TransportError as exc:
             if emitted or attempt == max_retries:
