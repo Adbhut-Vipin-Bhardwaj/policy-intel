@@ -182,3 +182,36 @@ Local run (gitignored): `data/eval_runs/20261226T223909Z_both/` on Intel Arc Gra
 
 - Stored CPU embeddings matched fresh XPU embeddings to `cos = 1.00000000` (and `max_abs_diff <= 4.8e-7`) — no re-embedding needed.
 - Agent eval held **`1.000`** across Citation Recall, Faithfulness (`12/12`), Correctness (`12/12`), and Refusal Accuracy (`3/3`), with `judge_errors=0` and `issues: []`.
+
+---
+
+## Full December 2026 Corpus: Scale & Remote vs Local (`fa21a5d`, `git_dirty: false`)
+
+Corpus (gitignored): `data/policy_intel.db` (`1,420` docs, `2026-12-01T03:43:00Z` → `2026-12-27T11:19:00Z`, `missing_expected=0`).
+Local runs (gitignored): `data/eval_runs/20261227T121222Z_both/` (OpenRouter) and `data/eval_runs/20261227T121515Z_both/` (local), both judged by `google/gemma-4-31b-it` at `temperature=0.0`.
+
+### Retrieval (120 docs → 1,420 docs)
+
+| Strategy      | Recall@5 (120) | Recall@5 (1,420) | Hit@5 (120) | Hit@5 (1,420) | MRR (120) | MRR (1,420) | Avg ms (120, XPU) | Avg ms (1,420, XPU) |
+| ------------- | :------------: | :--------------: | :---------: | :-----------: | :-------: | :---------: | :---------------: | :-----------------: |
+| `vector_only` |    `0.833`     |     `0.542`      |   `0.833`   |    `0.583`    |  `0.750`  |   `0.542`   |      `113.0`      |       `131.5`       |
+| `bm25_only`   |    `1.000`     |   **`0.875`**    |   `1.000`   |  **`0.917`**  |  `0.958`  |   `0.694`   |       `2.1`       |        `9.6`        |
+| `hybrid_rrf`  |    `1.000`     |     `0.792`      |   `1.000`   |    `0.833`    |  `0.917`  | **`0.729`** |      `91.3`       |       `108.1`       |
+
+### Agent: Remote vs Local (`fa21a5d`)
+
+| Metric                | `google/gemma-4-26b-a4b-it` (OpenRouter) | `gemma-4-E2B-it` (Local) |
+| --------------------- | :--------------------------------------: | :----------------------: |
+| Citation Recall       |               **`0.792`**                |         `0.708`          |
+| Faithfulness          |           **`1.000 (12/12)`**            |   **`1.000 (12/12)`**    |
+| Correctness           |           **`0.833 (10/12)`**            |   **`0.833 (10/12)`**    |
+| Refusal Accuracy      |            **`1.000 (3/3)`**             |    **`1.000 (3/3)`**     |
+| Judge Errors          |                   `0`                    |           `0`            |
+| Avg Steps             |                  `2.20`                  |        **`1.93`**        |
+| Avg Prompt Tokens     |                 `6678.3`                 |         `4184.9`         |
+| Avg Completion Tokens |               **`192.9`**                |         `1012.3`         |
+| Avg Latency           |             **`3952.7 ms`**              |       `83650.4 ms`       |
+
+### Findings
+- **Scale exposed retrieval weaknesses:** `vector_only` dropped sharply (`0.833 → 0.542` Recall@5) at 1,420 docs. `hybrid_rrf` beat `bm25_only` on **MRR** (`0.729` vs `0.694`), while equal-weight RRF trailed `bm25_only` on **Recall@5** (`0.792` vs `0.875`) — next experiment to try is **weighted RRF**.
+- **Local `gemma-4-E2B-it` matched `26b-a4b` on quality:** identical Faithfulness (`12/12`), Correctness (`10/12`), and Refusal Accuracy (`3/3`). The real gap is **latency (`83.7s` vs `4.0s`)** and **completion verbosity (`1012` vs `193` tokens/query)**.
